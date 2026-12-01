@@ -5,3 +5,5 @@ log/
 *.pyc
 .vscode/
 .idea/
+/src/warehouse_task_challenge/
+/src/aws-robomaker-small-warehouse-world/

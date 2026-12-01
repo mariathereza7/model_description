@@ -2,49 +2,80 @@
 
 Este projeto contém a descrição URDF de um robô diferencial, a simulação no Gazebo Classic e nós ROS 2 para controle de pose, seguimento de missão e seguimento de trajetória em oito.
 
-## Requisitos
+## Ambiente e dependências do desafio
 
-- Ubuntu 22.04
-- ROS 2 Humble
-- Gazebo Classic 11
-- `gazebo_ros2_control`
-- `teleop_twist_keyboard` (opcional)
-- PlotJuggler com suporte a ROS 2 (opcional)
+O ambiente utilizado é Ubuntu 22.04, ROS 2 Humble e Gazebo Classic 11.10.2.
+O workspace inclui o robô `meu_robo_control`, o pacote
+`warehouse_task_challenge` e o mundo `aws_robomaker_small_warehouse_world`.
+As versões das fontes externas estão fixadas em `~/ros2_ws/dependencias.repos`:
 
-Sempre abra cada terminal com o ambiente ROS carregado:
+| Repositório | Branch de origem | Commit |
+|---|---|---|
+| `warehouse_task_challenge` | `main` | `866d0e0f92c9d7fbb3badd765d699b24f1a9a9b2` |
+| `aws-robomaker-small-warehouse-world` | `ros2` | `ee0af733315e78432408c3cd98d378ecee5f767c` |
+
+A branch `ros2` do mundo é a indicada pelo README do desafio. Os repositórios
+externos são clones independentes, ignorados pelo Git deste projeto. Para obtê-los
+em um workspace novo, com `vcstool` instalado:
+
+```bash
+cd ~/ros2_ws
+mkdir -p src
+vcs import src < dependencias.repos
+```
+
+Além das dependências declaradas nos arquivos `package.xml`, a preparação usa
+`rosdep`, `colcon` e `vcstool`. PlotJuggler é opcional para visualização.
+Inicialize o `rosdep` se ainda não estiver configurado na máquina e atualize seu
+índice. Em seguida, instale as dependências, incluindo explicitamente o pacote do
+robô que fica aninhado:
 
 ```bash
 source /opt/ros/humble/setup.bash
-source ~/ros2_ws/install/setup.bash
+cd ~/ros2_ws
+rosdep update
+rosdep install --from-paths src \
+  src/model_description/model_description/src/meu_robo_control \
+  --ignore-src -r -y --rosdistro humble --skip-keys ament_python
 ```
 
-## Compilação
+**Exceção conhecida:** o `package.xml` do desafio declara a chave de build
+`ament_python`, que não foi resolvida pelo índice `rosdep` neste ambiente. Por
+isso o comando acima usa `--skip-keys ament_python`: todas as outras dependências
+foram verificadas e o desafio compilou com as ferramentas ament e colcon do ROS
+Humble já instaladas. Se a compilação falhar em uma instalação nova, verifique
+essas ferramentas; ignorar a chave não as instala automaticamente.
 
-O workspace consolidado usa um único pacote ROS 2: `meu_robo_control`.
-Ele contém o URDF, Gazebo, sensores, controllers, pose, missão, manobras, GPS,
-EKF, trajetória e RMSE.
+## Compilação do desafio e do robô
 
-Compile somente esse pacote a partir de `~/ros2_ws`:
+Compile primeiro o desafio e seu mundo; em seguida compile o robô. A descoberta
+padrão do `colcon` encontra o pacote externo `model_description` e não percorre
+seu pacote interno `meu_robo_control`, portanto o segundo comando usa o caminho
+específico. Não é necessário compilar `model_description` para usar o pacote
+interno.
 
 ```bash
 source /opt/ros/humble/setup.bash
 cd ~/ros2_ws
 
-colcon --log-base /tmp/ros2_ws_colcon_logs build \
+colcon --log-base /tmp/ros2_ws_challenge_logs build \
+  --base-paths src --packages-up-to warehouse_task_challenge --symlink-install
+
+colcon --log-base /tmp/ros2_ws_robot_logs build \
   --base-paths src/model_description/model_description/src/meu_robo_control \
-  --packages-select meu_robo_control \
-  --symlink-install
+  --packages-select meu_robo_control --symlink-install
 
 source install/setup.bash
-```
-
-Confirme a instalação:
-
-```bash
+ros2 pkg prefix aws_robomaker_small_warehouse_world
+ros2 pkg prefix warehouse_task_challenge
+ros2 pkg prefix meu_robo_control
 ros2 pkg executables meu_robo_control
-ls install/meu_robo_control/share/meu_robo_control/urdf/robot_no_noise.urdf
-ls install/meu_robo_control/share/meu_robo_control/config/trajectory_params.yaml
 ```
+
+Carregue `/opt/ros/humble/setup.bash` e `~/ros2_ws/install/setup.bash` em cada
+novo terminal. Esta compilação disponibiliza os três pacotes no mesmo workspace;
+a inserção do robô na arena do desafio e sua navegação ainda precisam ser
+integradas e validadas nas próximas etapas do plano.
 
 ## Inicialização do Gazebo
 

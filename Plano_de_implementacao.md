@@ -2,7 +2,7 @@ O projeto consiste em integrar o robô existente ao desafio de transporte no gal
 
 O plano abaixo combina as exigências do [PDF de instruções](/home/vick/ros2_ws/Instrucoes_Projeto_ROB_2026-2.pdf) com o [README do desafio](https://github.com/davihdsantos/warehouse_task_challenge). O repositório do desafio é parte essencial do enunciado: ele define interfaces, tarefas, eventos e pontuação que não aparecem detalhados nos slides.
 
-No workspace atual já existem descrição do robô, Gazebo Classic, controle diferencial, sensores, SLAM e nós de controle. Encontrei também um explorador reativo, mas **não encontrei arquivos de configuração do Nav2 nem uma árvore de comportamentos para a missão**. Isso é uma inspeção dos arquivos, não uma validação de execução. O pacote `warehouse_task_challenge` também não apareceu na listagem local.
+No workspace atual já existem descrição do robô, Gazebo Classic, controle diferencial, sensores, SLAM e nós de controle. Existe também um explorador reativo, mas **não foram encontrados arquivos de configuração do Nav2 nem uma árvore de comportamentos para a missão**. O pacote `warehouse_task_challenge` e o mundo AWS foram instalados e compilados; a integração em execução com o robô ainda será feita na etapa 2.
 
 ## 1. Entender a prova e preparar o ambiente
 
@@ -26,13 +26,19 @@ Por padrão, 45 segundos após o início, `PACK_A` é bloqueada, entregas penden
 
 - [X] Confirmar os integrantes e a data de apresentação atribuída ao grupo: **07/12/2026 ou 09/12/2026** (Dia selecionado: 09/12/2026).
 - [X] Caso seja um grupo novo, responder ao formulário indicado nos slides.
-- [ ] Fixar uma versão dos repositórios do desafio e do mundo AWS, registrando os commits usados.
-- [ ] Instalar o pacote do desafio e o mundo AWS conforme o README oficial.
-- [ ] Instalar as dependências ROS necessárias com `rosdep`.
-- [ ] Compilar primeiro o desafio e depois integrar o pacote do robô.
-- [ ] Registrar dependências ausentes, versões e correções no README do grupo.
+- [X] Fixar uma versão dos repositórios do desafio e do mundo AWS, registrando os commits usados.
+- [X] Instalar o pacote do desafio e o mundo AWS conforme o README oficial.
+- [X] Instalar as dependências ROS necessárias com `rosdep`, com a exceção de chave documentada abaixo.
+- [X] Compilar primeiro o desafio e depois integrar o pacote do robô no workspace. A integração em execução permanece na etapa 2.
+- [X] Registrar dependências ausentes, versões e correções no README do grupo.
 
 O projeto atual usa ROS 2 Humble e Gazebo Classic 11, compatíveis com o ambiente indicado pelo desafio. Antes de integrar, convém revisar a estrutura de pacotes aninhados do workspace: a documentação local compila `meu_robo_control` com um `--base-paths` específico. Uma compilação geral deve ser testada para garantir que o `colcon` descubra tanto o robô quanto o desafio.
+
+Versões fixadas em `dependencias.repos`: desafio, branch `main`, commit `866d0e0f92c9d7fbb3badd765d699b24f1a9a9b2`; mundo AWS, branch `ros2` indicada pelo README do desafio, commit `ee0af733315e78432408c3cd98d378ecee5f767c`. Os clones ficam em `src/` e não são incorporados ao Git deste projeto; o manifesto permite reproduzi-los com `vcs import src < dependencias.repos` (requer `vcstool`).
+
+O `rosdep` não resolve a chave `ament_python` declarada pelo desafio. As demais dependências foram verificadas incluindo explicitamente o pacote aninhado do robô, com `rosdep install --from-paths src src/model_description/model_description/src/meu_robo_control --ignore-src -r -y --rosdistro humble --skip-keys ament_python`. O ambiente possui as ferramentas ament/colcon; a compilação do desafio é a verificação prática dessa exceção.
+
+O mundo e o desafio foram compilados com `--packages-up-to warehouse_task_challenge`; em seguida, `meu_robo_control` foi compilado por seu caminho explícito. Os três pacotes e seus launches foram encontrados após carregar `install/setup.bash`. O procedimento está no [README do grupo](src/model_description/README.md).
 
 **Critério de conclusão:** os pacotes são encontrados pelo ROS 2 e compilam em uma instalação limpa, com os passos registrados.
 

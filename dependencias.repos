@@ -1,0 +1,9 @@
+repositories:
+  warehouse_task_challenge:
+    type: git
+    url: https://github.com/davihdsantos/warehouse_task_challenge.git
+    version: 866d0e0f92c9d7fbb3badd765d699b24f1a9a9b2
+  aws-robomaker-small-warehouse-world:
+    type: git
+    url: https://github.com/aws-robotics/aws-robomaker-small-warehouse-world.git
+    version: ee0af733315e78432408c3cd98d378ecee5f767c
