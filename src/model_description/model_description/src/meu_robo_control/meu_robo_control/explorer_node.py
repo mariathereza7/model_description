@@ -1,102 +1,236 @@
-"""Simple autonomous reactive explorer for the SLAM exercise.
-
-This node does not use an absolute pose or GPS. It only uses LaserScan and
-publishes velocity commands to drive the robot through the environment.
-"""
+"""Exploração reativa com detecção de bloqueio por TF e scans."""
 import math
+import statistics
+from collections import deque
 
 import rclpy
-from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
 from geometry_msgs.msg import Twist
+from nav_msgs.msg import OccupancyGrid
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy, ReliabilityPolicy
+from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
+from tf2_ros import Buffer, TransformException, TransformListener
+
+
+def sector_distance(scan, low, high, min_valid_fraction=0.4):
+    """Return (nearest, valid fraction); +inf is a valid no-return measurement."""
+    values = []
+    total = 0
+    for i, value in enumerate(scan.ranges):
+        angle = scan.angle_min + i * scan.angle_increment
+        if low <= angle <= high:
+            total += 1
+            if math.isinf(value) and value > 0:
+                values.append(scan.range_max)
+            elif math.isfinite(value) and scan.range_min <= value <= scan.range_max:
+                values.append(value)
+    if not total or len(values) / total < min_valid_fraction:
+        return None, len(values) / total if total else 0.0
+    return min(values), len(values) / total
+
+
+def scan_change(first, last):
+    """Median change of valid paired ranges; None means insufficient evidence."""
+    if first is None or len(first) != len(last.ranges):
+        return None
+    diffs = [abs(a - b) for a, b in zip(first, last.ranges)
+             if math.isfinite(a) and math.isfinite(b) and
+             last.range_min <= a <= last.range_max and last.range_min <= b <= last.range_max]
+    return statistics.median(diffs) if len(diffs) >= 30 else None
 
 
 class ExplorerNode(Node):
     def __init__(self):
         super().__init__('explorer_node')
-        self.declare_parameter('scan_topic', '/scan')
-        self.declare_parameter('cmd_vel_topic', '/diff_drive_base_controller/cmd_vel_unstamped')
-        self.declare_parameter('linear_speed', 0.18)
-        self.declare_parameter('turn_speed', 0.65)
-        self.declare_parameter('safe_distance', 0.65)
-        self.declare_parameter('critical_distance', 0.38)
-        self.declare_parameter('turn_time', 1.4)
-        self.declare_parameter('control_rate', 10.0)
-
+        defaults = {
+            'scan_topic': '/lidar_plugin/out', 'cmd_vel_topic': '/cmd_vel',
+            'map_topic': '/map', 'linear_speed': 0.18, 'turn_speed': 0.65,
+            'safe_distance': 0.65, 'critical_distance': 0.38,
+            'turn_clearance': 0.30, 'turn_time': 1.4, 'control_rate': 10.0,
+            'scan_timeout': 1.0, 'pose_timeout': 3.0, 'progress_window': 5.0,
+            'min_progress': 0.08, 'stop_time': 0.5, 'max_recovery_attempts': 4,
+            'revisit_radius': 0.5, 'revisit_min_path': 2.0,
+            'revisit_cooldown': 30.0,
+            'min_scan_change': 0.035, 'map_timeout': 5.0,
+        }
+        for name, value in defaults.items():
+            self.declare_parameter(name, value)
         self.scan = None
-        self.turn_until = 0.0
+        self.scan_received = None
+        self.map_stamp = None
+        self.tf_buffer = Buffer(node=self)
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.state = 'EXPLORE'
+        self.state_since = 0.0
         self.turn_direction = 1.0
-        self.last_scan_time = self.get_clock().now()
-        self.sub = self.create_subscription(
-            LaserScan, self.get_parameter('scan_topic').value, self.scan_cb,
-            qos_profile_sensor_data)
-        self.pub = self.create_publisher(
-            Twist, self.get_parameter('cmd_vel_topic').value, 10)
-        period = 1.0 / float(self.get_parameter('control_rate').value)
-        self.timer = self.create_timer(period, self.control)
+        self.turn_duration = self.p('turn_time')
+        self.attempts = 0
+        self.progress_start = None
+        self.progress_pose = None
+        self.progress_scan = None
+        self.history = deque(maxlen=300)
+        self.path_distance = 0.0
+        self.last_history_pose = None
+        self.last_revisit = -float('inf')
+        self.revisit_hits = {}
+        self.create_subscription(LaserScan, self.p('scan_topic'), self.scan_cb, qos_profile_sensor_data)
+        self.create_subscription(OccupancyGrid, self.p('map_topic'), self.map_cb,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                                            reliability=ReliabilityPolicy.RELIABLE))
+        self.pub = self.create_publisher(Twist, self.p('cmd_vel_topic'), 10)
+        self.timer = self.create_timer(1.0 / self.p('control_rate'), self.control)
+
+    def p(self, name):
+        return self.get_parameter(name).value
+
+    def now(self):
+        return self.get_clock().now().nanoseconds * 1e-9
 
     def scan_cb(self, msg):
         self.scan = msg
-        self.last_scan_time = self.get_clock().now()
-        if not hasattr(self, '_scan_reported'):
-            self._scan_reported = True
-            self.get_logger().info(
-                f"Lidar recebido em {self.get_parameter('scan_topic').value}; "
-                "iniciando exploração")
+        self.scan_received = self.now()
 
-    @staticmethod
-    def valid_min(values, scan):
-        valid = [v for v in values if math.isfinite(v) and scan.range_min <= v <= scan.range_max]
-        return min(valid) if valid else scan.range_max
+    def map_cb(self, msg):
+        self.map_stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
 
-    def sector(self, scan, low, high):
-        values = []
-        for i, value in enumerate(scan.ranges):
-            angle = scan.angle_min + i * scan.angle_increment
-            if low <= angle <= high:
-                values.append(value)
-        return self.valid_min(values, scan)
+    def position(self, now):
+        if self.map_stamp is None or not -0.5 <= now - self.map_stamp <= self.p('map_timeout'):
+            return None
+        try:
+            transform = self.tf_buffer.lookup_transform('map', 'base_link', Time())
+        except TransformException:
+            return None
+        stamp = transform.header.stamp.sec + transform.header.stamp.nanosec * 1e-9
+        if stamp <= 0 or not -0.5 <= now - stamp <= self.p('pose_timeout'):
+            return None
+        p = transform.transform.translation
+        if not math.isfinite(p.x) or not math.isfinite(p.y):
+            return None
+        return (p.x, p.y)
+
+    def set_state(self, state, now, reason):
+        if state != self.state:
+            self.get_logger().info(f'{self.state} -> {state}: {reason}')
+        self.state = state
+        self.state_since = now
+        self.progress_start = self.progress_pose = self.progress_scan = None
+
+    def begin_recovery(self, now, reason):
+        self.attempts += 1
+        if self.attempts > self.p('max_recovery_attempts'):
+            self.set_state('HALTED', now, 'limite de tentativas atingido')
+            self.get_logger().error('Exploração interrompida; verifique o robô e reinicie o nó.')
+            return
+        # Choose the first direction from free space; alternate subsequent attempts.
+        if self.attempts > 1:
+            self.turn_direction *= -1.0
+        self.turn_duration = min(3.0, self.p('turn_time') + 0.4 * (self.attempts - 1))
+        self.set_state('STOP', now, reason)
+
+    def check_revisit(self, pos, now):
+        if self.last_history_pose is None:
+            self.last_history_pose = pos
+            self.history.append((pos, self.path_distance))
+            return False
+        step = math.dist(pos, self.last_history_pose)
+        if step < 0.15:
+            return False
+        # Ignore impossible localization jumps instead of treating them as movement.
+        if step > 1.0:
+            self.history.clear()
+            self.last_history_pose = pos
+            self.history.append((pos, self.path_distance))
+            return False
+        self.path_distance += step
+        self.last_history_pose = pos
+        repeated = (now - self.last_revisit >= self.p('revisit_cooldown') and any(
+            self.path_distance - distance >= self.p('revisit_min_path') and
+            math.dist(pos, old) < self.p('revisit_radius') for old, distance in self.history))
+        self.history.append((pos, self.path_distance))
+        if repeated:
+            self.last_revisit = now
+            cell = (round(pos[0] / self.p('revisit_radius')),
+                    round(pos[1] / self.p('revisit_radius')))
+            self.revisit_hits[cell] = self.revisit_hits.get(cell, 0) + 1
+            return self.revisit_hits[cell] >= 2
+        return False
 
     def control(self):
+        now = self.now()
         cmd = Twist()
-        if self.scan is None:
+        if self.state == 'HALTED':
             self.pub.publish(cmd)
             return
-
-        now = self.get_clock().now().nanoseconds * 1e-9
-        scan_age = (self.get_clock().now() - self.last_scan_time).nanoseconds * 1e-9
-        if scan_age > 1.0:
-            self.get_logger().warn('Lidar sem dados recentes; parando o robô', throttle_duration_sec=2.0)
+        if (self.scan is None or self.scan_received is None or
+                now - self.scan_received > self.p('scan_timeout') or now < self.scan_received):
+            self.progress_start = self.progress_pose = None
+            self.get_logger().warn('LiDAR sem dados recentes; robô parado.', throttle_duration_sec=5.0)
             self.pub.publish(cmd)
             return
-
-        front = self.sector(self.scan, -0.35, 0.35)
-        front_left = self.sector(self.scan, 0.35, 1.15)
-        front_right = self.sector(self.scan, -1.15, -0.35)
-        left = self.sector(self.scan, 1.15, 2.2)
-        right = self.sector(self.scan, -2.2, -1.15)
-        critical = float(self.get_parameter('critical_distance').value)
-        safe = float(self.get_parameter('safe_distance').value)
-
-        if now < self.turn_until:
-            cmd.angular.z = self.turn_direction * float(self.get_parameter('turn_speed').value)
+        pos = self.position(now)
+        if pos is None:
+            self.progress_start = self.progress_pose = None
+            self.get_logger().warn('Mapa ou TF ausente ou antiga; robô parado.', throttle_duration_sec=5.0)
             self.pub.publish(cmd)
             return
-
-        if front < critical or (front_left < critical and front_right < critical):
-            self.turn_direction = 1.0 if left >= right else -1.0
-            self.turn_until = now + float(self.get_parameter('turn_time').value)
-            cmd.angular.z = self.turn_direction * float(self.get_parameter('turn_speed').value)
-        elif front < safe:
-            self.turn_direction = 1.0 if front_left >= front_right else -1.0
-            cmd.linear.x = 0.04
-            cmd.angular.z = self.turn_direction * float(self.get_parameter('turn_speed').value)
-        else:
-            # Small wall-centering correction improves coverage in the simple map.
-            cmd.linear.x = float(self.get_parameter('linear_speed').value)
-            cmd.angular.z = max(-0.35, min(0.35, 0.18 * (right - left)))
-
+        ranges = [sector_distance(self.scan, a, b)[0] for a, b in (
+            (-0.35, 0.35), (0.35, 1.15), (-1.15, -0.35),
+            (1.15, 1.55), (-1.55, -1.15))]
+        if any(value is None for value in ranges):
+            self.progress_start = self.progress_pose = None
+            self.get_logger().warn('Leituras inválidas em setor do LiDAR; robô parado.', throttle_duration_sec=5.0)
+            self.pub.publish(cmd)
+            return
+        front, front_left, front_right, left, right = ranges
+        safe, critical = self.p('safe_distance'), self.p('critical_distance')
+        # O LiDAR frontal não observa a traseira durante um giro.
+        pivot_clear = min(front, front_left, front_right, left, right) >= self.p('turn_clearance')
+        if self.state == 'STOP':
+            if now - self.state_since >= self.p('stop_time'):
+                if not pivot_clear:
+                    self.set_state('HALTED', now, 'espaço insuficiente para girar')
+                else:
+                    self.set_state('TURN', now, 'iniciando giro de recuperação')
+        elif self.state == 'TURN':
+            if not pivot_clear:
+                self.set_state('HALTED', now, 'obstáculo próximo durante o giro')
+            elif now - self.state_since >= self.turn_duration:
+                self.set_state('EXPLORE', now, 'giro concluído; avaliando progresso')
+            else:
+                cmd.angular.z = self.turn_direction * self.p('turn_speed')
+        elif self.state == 'EXPLORE':
+            if self.check_revisit(pos, now):
+                self.turn_direction = 1.0 if left >= right else -1.0
+                self.begin_recovery(now, 'região revisitada repetidamente')
+            elif front < critical or (front_left < critical and front_right < critical):
+                if self.attempts == 0:
+                    self.turn_direction = 1.0 if left >= right else -1.0
+                self.begin_recovery(now, 'obstáculo frontal')
+            else:
+                if front < safe:
+                    cmd.linear.x = 0.04
+                    cmd.angular.z = (1.0 if front_left >= front_right else -1.0) * self.p('turn_speed')
+                else:
+                    cmd.linear.x = self.p('linear_speed')
+                    cmd.angular.z = max(-0.35, min(0.35, 0.18 * (right - left)))
+                if self.progress_start is None:
+                    self.progress_start, self.progress_pose = now, pos
+                    self.progress_scan = tuple(self.scan.ranges)
+                elif now - self.progress_start >= self.p('progress_window'):
+                    change = scan_change(self.progress_scan, self.scan)
+                    if change is None:
+                        cmd = Twist()
+                        self.set_state('HALTED', now, 'LiDAR sem referências suficientes para verificar progresso')
+                    elif math.dist(pos, self.progress_pose) < self.p('min_progress') or change < self.p('min_scan_change'):
+                        cmd = Twist()
+                        if self.attempts == 0:
+                            self.turn_direction = 1.0 if left >= right else -1.0
+                        self.begin_recovery(now, 'sem progresso confirmado por TF e LiDAR')
+                    else:
+                        self.attempts = 0
+                        self.progress_start, self.progress_pose = now, pos
+                        self.progress_scan = tuple(self.scan.ranges)
         self.pub.publish(cmd)
 
 
@@ -108,7 +242,8 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        node.pub.publish(Twist())
+        if rclpy.ok():
+            node.pub.publish(Twist())
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

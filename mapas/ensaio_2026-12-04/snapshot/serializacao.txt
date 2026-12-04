@@ -1,0 +1,5 @@
+waiting for service to become available...
+requester: making request: slam_toolbox.srv.SerializePoseGraph_Request(filename='/home/vick/ros2_ws/mapas/ensaio_2026-12-04/snapshot/grafo')
+
+response:
+slam_toolbox.srv.SerializePoseGraph_Response(result=0)

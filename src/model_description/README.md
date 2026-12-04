@@ -77,6 +77,361 @@ novo terminal. Esta compilação disponibiliza os três pacotes no mesmo workspa
 a inserção do robô na arena do desafio e sua navegação ainda precisam ser
 integradas e validadas nas próximas etapas do plano.
 
+## Arena do desafio
+
+### Execução por scripts
+
+Para abrir o RViz2 com renderização por software, em outro terminal:
+
+```bash
+cd ~/ros2_ws
+./iniciar_rviz.sh
+```
+
+O script encerra instâncias anteriores de `rviz2` antes de iniciar uma nova.
+Ele usa `ROS_LOCALHOST_ONLY=1` e tempo de simulação, e carrega
+`rviz/mapeamento.rviz` com frame fixo `map`, mapa `/map` (Reliable e Transient
+Local), LiDAR `/lidar_plugin/out` e TF. O mapa aparece após o SLAM publicar;
+use o zoom e o foco da câmera se ele estiver fora do enquadramento.
+
+Após compilar, abra três terminais em `~/ros2_ws` e mantenha os dois primeiros
+em execução:
+
+```bash
+# Terminal 1: servidor da arena e interface Gazebo em processos separados
+cd ~/ros2_ws
+./iniciar_arena.sh
+```
+
+```bash
+# Terminal 2: insere o robô, inicia a perturbação e ativa os controladores
+cd ~/ros2_ws
+./inserir_robo.sh
+```
+
+Para usar o teclado, inicie o segundo comando com `./inserir_robo.sh --teleop`.
+Não execute o teclado junto com outra fonte de comandos de movimento.
+
+```bash
+# Terminal 3: ponto de entrada para a tarefa logística
+cd ~/ros2_ws
+./executar_tarefa.sh
+```
+
+**Estado atual:** o último comando informa que a missão logística ainda não
+está implementada e termina sem iniciar a prova. Faltam Nav2, a árvore de
+comportamentos e a integração com o avaliador. O script será atualizado quando
+esses componentes existirem; não atribui pontuação nem chama `/challenge04/start`.
+
+Para testar somente a missão antiga de waypoints, use explicitamente:
+
+```bash
+./executar_tarefa.sh --waypoints
+```
+
+Ela não corresponde à prova logística, e o deslocamento no galpão ainda precisa
+ser validado. Interrompa com `Ctrl+C` e não execute teleop, exploração ou outro
+controlador simultaneamente. Os scripts não encerram processos antigos por conta
+própria; o de inserção recusa criar outro robô quando encontra `meu_robo`.
+
+### Comandos individuais equivalentes
+
+Em cada terminal, prepare o mesmo ambiente:
+
+```bash
+cd ~/ros2_ws
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+export ROS_LOCALHOST_ONLY=1
+export GAZEBO_IP=127.0.0.1
+export GAZEBO_MASTER_URI=http://127.0.0.1:11345
+```
+
+No primeiro terminal, configure os recursos e inicie apenas o servidor da arena:
+
+```bash
+export ROS_LOG_DIR=/tmp/ros_logs
+export GAZEBO_LOG_PATH=/tmp/gazebo_logs
+export GAZEBO_RESOURCE_PATH="$(ros2 pkg prefix aws_robomaker_small_warehouse_world)/share/aws_robomaker_small_warehouse_world:${GAZEBO_RESOURCE_PATH:-}"
+mkdir -p "$ROS_LOG_DIR" "$GAZEBO_LOG_PATH"
+ros2 launch warehouse_task_challenge arena.launch.py \
+  robot_name:=meu_robo headless:=True start_rviz:=False
+```
+
+Após o servidor e os marcadores estarem prontos, em outro terminal com o mesmo
+ambiente e caminho de recursos, inicie o cliente gráfico:
+
+```bash
+export GAZEBO_RESOURCE_PATH="$(ros2 pkg prefix aws_robomaker_small_warehouse_world)/share/aws_robomaker_small_warehouse_world:${GAZEBO_RESOURCE_PATH:-}"
+export LIBGL_ALWAYS_SOFTWARE=1
+export LIBGL_DRI3_DISABLE=1
+export MESA_GL_VERSION_OVERRIDE=3.3
+gzclient
+```
+
+Em outro terminal, insira o robô e confira os controladores:
+
+```bash
+ros2 launch meu_robo_control spawn_robot.launch.py \
+  sensor_noise:=true motion_noise:=true caster_frictionless:=true teleop:=false
+```
+
+```bash
+ros2 control list_controllers
+ros2 topic echo /gazebo/model_states gazebo_msgs/msg/ModelStates --once
+```
+
+O comando individual equivalente à opção **legada** do terceiro script é:
+
+```bash
+ros2 launch meu_robo_control mission.launch.py
+```
+
+Para guardar parâmetros carregados durante um ensaio:
+
+```bash
+./scripts/registrar_ruido.sh registros_ruido/execucao_final
+```
+
+O destino do registro deve ser um diretório ainda inexistente. Os scripts
+automatizam esses comandos, incluindo verificações de disponibilidade e
+aguardando os marcadores antes de abrir o cliente.
+
+Após compilar os pacotes, a arena pode ser iniciada a partir da raiz do
+workspace com `./iniciar_arena.sh`. O script inicia o servidor e, quando ele
+estiver disponível, abre `gzclient` em outro processo, com renderização por
+software e o caminho de recursos do mundo AWS configurado. Encerrar a interface
+ou pressionar `Ctrl+C` encerra os processos iniciados pelo script. Ele não
+encerra servidores Gazebo já existentes.
+
+O script aguarda a presença de todos os oito marcadores em `/gazebo/model_states`
+antes de abrir a interface. Foram confirmados os modelos do galpão e os marcadores
+`HOME`, `RACK_A`, `RACK_B`, `RACK_C`, `RACK_D`, `PACK_A`, `PACK_B` e `AUDIT`.
+Uma captura da janela confirmou a renderização do galpão e de várias placas;
+a acessibilidade de todas as estações ainda precisa ser verificada no cenário.
+
+Com `base_link` na altura anteriormente medida de aproximadamente 0,034 m,
+o plano do LiDAR fica aproximadamente 0,274 m acima do piso após a elevação
+para 0,24 m em relação à base. Ele intercepta as
+geometrias de colisão dos três obstáculos móveis, que se estendem em Z por
+0,02–0,98 m, 0,02–1,04 m e 0,02–0,94 m. A detecção efetiva depende também do
+campo de visão e alcance e deve ser testada pelo `LaserScan`.
+
+Na arena em execução, foram recebidas mensagens `sensor_msgs/msg/LaserScan` em
+`/lidar_plugin/out`: frame `lidar_link`, 720 amostras, faixa declarada de
+0,12–12 m e ângulos de -1,5708 a +1,5708 rad (cerca de 180°). Em uma amostra
+de aproximadamente 25 s, a taxa observada em tempo real foi 11,49 Hz; o URDF
+configura 15 Hz no tempo de simulação. Também foram observados
+`/imu_plugin/out` (~75,06 Hz), `/diff_drive_base_controller/odom` (~38,85 Hz)
+e `/clock` (~7,83 Hz). Essas taxas variam com a carga e o ritmo da simulação;
+os limites de alcance declarados não são uma medição de precisão do sensor.
+
+As coordenadas originais de `config/stations.json` do desafio foram mantidas:
+nenhuma alteração foi comprovada necessária até agora. Acessibilidade de cada
+estação, footprint e alinhamento dos frames ainda precisam de validação. Se for
+necessário ajustar uma aproximação, registre as coordenadas anteriores e novas e
+a evidência, mantendo a tolerância e as demais regras do desafio.
+
+Em teste exploratório de três comandos de avanço de 0,08 m/s por 1,5 s de
+tempo real, a pose do Gazebo variou menos de 1 mm por tentativa, enquanto a
+odometria indicou aproximadamente 4,7–4,8 cm. Em investigação posterior no
+piso plano, o atrito da esfera de apoio fixa foi
+uma forte contribuição para a diferença. A variante experimental ainda não foi
+validada em curvas ou no galpão; consulte
+[`RESULTADO.md`](../../registros_ruido/investigacao_contato_2026-12-02/RESULTADO.md).
+O nó
+`odom_noise_node` adiciona ruído apenas à estimativa; a perturbação física agora
+é aplicada aos comandos por `motion_noise_node`, conforme descrito abaixo.
+Com `slam.launch.py odom_noise:=false`, a transformação de `map` até
+`lidar_link` esteve disponível na sessão de teste.
+
+Para inserir e configurar o robô na arena já iniciada, em outro terminal:
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+export ROS_LOCALHOST_ONLY=1
+export GAZEBO_IP=127.0.0.1
+export GAZEBO_MASTER_URI=http://127.0.0.1:11345
+ros2 launch meu_robo_control spawn_robot.launch.py \
+  sensor_noise:=true motion_noise:=true caster_frictionless:=true
+```
+
+Esse launch publica a descrição, insere o modelo `meu_robo` e, após o spawn
+bem-sucedido, ativa os dois controladores. Não inicia outro Gazebo. Para o fluxo
+independente original, `full_robot.launch.py` continua iniciando o simulador e
+inclui esse mesmo launch de inserção.
+
+O `inserir_robo.sh` seleciona `caster_frictionless:=true`: o launch usa o URDF
+atual com sensores ruidosos e LiDAR elevado e aplica `mu1=mu2=0` somente à
+esfera fixa de apoio. As rodas motrizes mantêm seus próprios parâmetros de
+atrito. O arquivo experimental antigo não é usado diretamente, pois contém uma
+versão anterior dos sensores. A opção do launch é `false` por padrão quando ele
+é executado diretamente; especifique `true` para reproduzir o script. Reinicie
+o robô para carregar a alteração. A variante ainda precisa de validação em
+curvas e no warehouse.
+
+Para abrir também o teclado de teleop na arena existente, acrescente
+`teleop:=true` ao comando `spawn_robot.launch.py` e use a janela `xterm` que
+será aberta. Execute esse launch apenas uma vez: se o robô já foi inserido,
+inicie somente o teleop em outro terminal com o mesmo ambiente ROS:
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -r /cmd_vel:=/cmd_vel
+```
+
+Não execute `full_robot.launch.py` enquanto a arena estiver aberta: ele tenta
+iniciar outro `gzserver` no mesmo endereço. Nesse caso, a falha do servidor
+encerra o launch e pode provocar mensagens `KeyboardInterrupt` e saída `-2` nos
+outros processos. Verifique o primeiro erro no log e use o launch de inserção
+para a arena existente.
+
+## Recuperação do explorador
+
+O `explorer_node` compara progresso da TF `map → base_link` com a mudança
+mediana dos scans em uma janela configurável. Ele para, tenta giros alternados
+e limita o número de recuperações; também para se mapa, TF ou LiDAR estiverem
+desatualizados, se houver dados insuficientes ou se o espaço para girar for
+pequeno. Se não houver espaço para girar, o explorador entra em `HALTED`;
+não há recuo automático. Os giros e tentativas continuam limitados.
+Os limites estão em `config/explorer_params.yaml`. A TF incorpora odometria e
+correções do SLAM, e a comparação de scans é uma heurística, não uma medição
+independente de pose; pode falhar ou parar em locais com poucas referências.
+O nó não planeja rotas nem garante cobertura das estações.
+
+Em um teste de integração no warehouse com o URDF padrão, o detector entrou em
+recuperação e depois parou por espaço insuficiente para girar. Não foi
+demonstrado que ele sai de todas as obstruções. Reinicie o nó após examinar a
+região se entrar em `HALTED`.
+
+Uma medição da odometria com a esfera sem atrito está em
+`registros_ruido/odometria_caster_2026-12-04/RESULTADO.md`. Desde esta alteração,
+o script de inserção aplica essa propriedade sobre o URDF atual; os arquivos
+originais do URDF continuam sem a propriedade explícita.
+
+## Mapeamento preliminar no warehouse
+
+Com a arena e o robô iniciados, abra outro terminal e execute:
+
+```bash
+cd ~/ros2_ws
+./iniciar_slam_explorer.sh
+```
+
+O script verifica LiDAR, odometria e ausência de outro publicador de velocidade;
+inicia o SLAM, espera o primeiro mapa e inicia o explorador. `Ctrl+C` encerra
+os dois processos. Ele não inicia o Gazebo nem insere o robô. A exploração faz
+o robô se movimentar e deve ser acompanhada; não use teleop ao mesmo tempo.
+
+Os comandos individuais equivalentes, em terminais separados com o mesmo
+ambiente ROS (`ROS_LOCALHOST_ONLY=1`), são:
+
+```bash
+ros2 launch meu_robo_control slam.launch.py odom_noise:=false
+```
+
+```bash
+ros2 launch meu_robo_control explorer.launch.py
+```
+
+O SLAM usa `/lidar_plugin/out`, frames `map`, `odom`, `base_link` e LiDAR
+`lidar_link`, faixa 0,12–12 m e tempo de simulação. O explorador é reativo e
+não garante cobertura nem visita às estações. Em ensaio em 02/12/2026,
+LiDAR, odometria e mapa publicaram continuamente, mas os trechos observados
+não demonstraram percurso pelas estações ou fechamento de ciclo. A divergência
+da odometria também limita a confiabilidade do mapa.
+
+Se o RViz mostrar falhas de TF para os frames do robô, verifique os tempos:
+
+```bash
+ros2 run tf2_ros tf2_echo map base_link
+ros2 topic echo /clock --once
+```
+
+Se `map → odom` ficar muito atrasado em relação ao relógio e à odometria,
+o SLAM pode ter deixado de processar scans. Os logs podem mostrar filas cheias.
+Salve o mapa antes de reiniciar SLAM e exploração: `map_saver_cli` guarda a
+imagem e os metadados, mas não o grafo interno necessário para continuar o
+mesmo mapeamento. A configuração usa `throttle_scans: 3` para reduzir carga;
+isso não garante ausência de travamentos e deve ser validado em percursos longos.
+O avaliador publica os frames `world` e `challenge04_world` separadamente: eles
+podem aparecer com aviso no display TF quando o frame fixo é `map`, mesmo se os
+frames do robô estiverem corretos. Não suponha uma transformação identidade
+entre `world` e `map`; ela precisa ser determinada antes de usar as estações.
+
+A captura parcial `mapas/warehouse_parcial_2026-12-02.yaml` foi salva antes
+da atualização do alcance mínimo do SLAM e não está validada para navegação.
+Para salvar uma nova captura com o SLAM em execução:
+
+```bash
+cd ~/ros2_ws
+./salvar_mapa.sh mapas/warehouse_novo
+```
+
+O diretório escolhido não pode existir previamente. O script salva a grade
+`mapa.pgm`, seus metadados `mapa.yaml`, os parâmetros ativos do SLAM e o grafo
+serializado (`grafo.posegraph` e `grafo.data`). Com o robô em movimento, a
+grade e o grafo são salvos sequencialmente e podem representar instantes
+diferentes; pare a exploração para um snapshot consistente. A geração dos
+arquivos não garante que a cobertura ou a qualidade do mapa estejam adequadas.
+
+Os comandos individuais de salvamento são:
+
+```bash
+ros2 param dump /slam_toolbox > ~/ros2_ws/mapas/slam_parametros_ativos.yaml
+ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/mapas/warehouse_novo
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
+  "{filename: '$HOME/ros2_ws/mapas/warehouse_grafo'}"
+```
+
+## Ensaio com LiDAR elevado
+
+O LiDAR foi movido de Z=0,19 m para Z=0,24 m em relação à base: em piso livre,
+a montagem anterior detectava retornos laterais a aproximadamente 0,125 m,
+compatíveis com as rodas, e eles desapareceram com a nova altura. O LiDAR ainda
+intercepta em altura os obstáculos móveis. O novo teste com o explorador
+realizou um giro de recuperação, mas parou por espaço insuficiente e não
+demonstrou visita às estações nem fechamento de ciclo. O mapa e o grafo
+parciais estão em `mapas/ensaio_explorer_atualizado_2026-12-04/lidar_ajustado/`.
+A geometria e a confiabilidade da odometria no galpão continuam pendentes.
+
+## Perturbação de movimento e odometria
+
+O bringup inicia `motion_noise_node` por padrão. Publique comandos em `/cmd_vel`:
+o nó altera as velocidades linear e angular e as envia ao controlador físico em
+`/diff_drive_base_controller/cmd_vel_unstamped`. O ruído é aplicado aos comandos
+de atuação, não diretamente à pose nem à estimativa; seu efeito efetivo depende
+da dinâmica e dos contatos do robô. Os parâmetros estão em
+`config/motion_noise.yaml`: desvios relativos linear e angular de 0,20, desvio
+angular proporcional à velocidade linear de 0,20, semente 7 e timeout de 0,35 s.
+Comando zero permanece zero e a perda de comandos provoca uma parada. Não
+publique diretamente no tópico do controlador, pois isso contorna a perturbação.
+Para referência sem perturbação, use `motion_noise:=false` no launch do robô.
+
+O controlador diferencial é a única fonte de `/diff_drive_base_controller/odom`
+e da TF `odom → base_link`; o SLAM publica `map → odom` e o
+`robot_state_publisher` publica `base_link → lidar_link`. Não ative outra fonte
+da mesma TF. `slam.launch.py odom_noise:=true` foi desativado: o antigo
+`/odom_noisy` não era acompanhado por uma TF equivalente, portanto não era
+coerente para o SLAM. Os experimentos antigos com essa opção neste README e em
+`ROTEIRO_DEMONSTRACAO.md` precisam ser refeitos com o novo modelo.
+
+O perfil de ruído previsto para a entrega e os hashes dos arquivos estão em
+[`PERFIL_EXECUCAO_FINAL.md`](../../PERFIL_EXECUCAO_FINAL.md). Confirme esses
+valores na execução efetiva. Os nós próprios de navegação usam `use_sim_time`;
+o watchdog de comandos usa relógio monotônico para funcionar também com o
+Gazebo pausado. Mantenha apenas uma instância do robô, controlador e
+localizador para evitar publicadores de TF conflitantes.
+
+Em um mundo vazio isolado, um comando de 0,2 m/s produziu comandos perturbados
+entre 0,124 e 0,244 m/s e velocidade angular entre -0,063 e 0,097 rad/s; o
+robô se deslocou cerca de 0,52 m e a odometria indicou cerca de 0,72 m. Sem
+perturbação, a saída permaneceu 0,2 m/s e 0 rad/s. O watchdog foi verificado
+com parada após interrupção dos comandos. Esse ensaio não prova desempenho no
+galpão: a forte diferença de odometria e a possível obstrução na arena ainda
+precisam ser investigadas, assim como o ajuste e a repetibilidade da missão.
+
 ## Inicialização do Gazebo
 
 Em um terminal, inicie o mundo padrão, o robô `meu_robo` e os controllers:
@@ -244,7 +599,7 @@ Esse launch inicia o controlador de pose e o `mission_node`. Para testar apenas 
 ros2 run meu_robo_control pose_control_node --ros-args \
   -p use_sim_time:=true \
   -r /odom:=/diff_drive_base_controller/odom \
-  -r /cmd_vel:=/diff_drive_base_controller/cmd_vel_unstamped
+  -r /cmd_vel:=/cmd_vel
 ```
 
 Em outro terminal, publique uma meta:
@@ -559,7 +914,7 @@ ros2 run meu_robo_control trajectory_node --ros-args \
   -p open_loop:=true \
   -p A:=1.0 -p B:=2.0 -p omega:=0.5 \
   -r /odom:=/diff_drive_base_controller/odom \
-  -r /cmd_vel:=/diff_drive_base_controller/cmd_vel_unstamped
+  -r /cmd_vel:=/cmd_vel
 ```
 
 Exemplo realimentado sem feedforward (`Kff = 0`):
@@ -569,7 +924,7 @@ ros2 run meu_robo_control trajectory_node --ros-args \
   -p use_sim_time:=true \
   -p open_loop:=false -p k_ff:=0.0 \
   -r /odom:=/diff_drive_base_controller/odom \
-  -r /cmd_vel:=/diff_drive_base_controller/cmd_vel_unstamped
+  -r /cmd_vel:=/cmd_vel
 ```
 
 Exemplo realimentado com feedforward (`Kff = 1`):
@@ -579,7 +934,7 @@ ros2 run meu_robo_control trajectory_node --ros-args \
   -p use_sim_time:=true \
   -p open_loop:=false -p k_ff:=1.0 \
   -r /odom:=/diff_drive_base_controller/odom \
-  -r /cmd_vel:=/diff_drive_base_controller/cmd_vel_unstamped
+  -r /cmd_vel:=/cmd_vel
 ```
 
 O nó limita os comandos a `0.6 m/s` e `1.5 rad/s`. Ele publica a referência instantânea em `/ref_pose` para o PlotJuggler e o histórico acumulado em `/trajectory_reference` (`nav_msgs/msg/Path`) para o RViz2.
@@ -1031,6 +1386,10 @@ Não execute `trajectory.launch.py`, `trajectory_estimated.launch.py`,
 podem publicar comandos simultaneamente em `/cmd_vel`.
 
 ## SLAM 2D e experimentos de ruído
+
+> **Roteiro antigo:** os exemplos desta seção com `odom_noise:=true` não são
+> mais executáveis. Use `motion_noise:=true` no bringup e `odom_noise:=false`
+> no SLAM; a comparação antiga precisa ser redesenhada para esse modelo.
 
 O Lidar 2D publica `sensor_msgs/LaserScan` em `/lidar_plugin/out` (tópico
 efetivamente gerado pelo plugin do Gazebo). O URDF

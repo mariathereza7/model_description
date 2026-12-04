@@ -9,5 +9,5 @@ def generate_launch_description():
         get_package_share_directory('meu_robo_control'), 'config', 'explorer_params.yaml')
     return LaunchDescription([
         Node(package='meu_robo_control', executable='explorer_node',
-             name='explorer_node', parameters=[params], output='screen')
+             name='explorer_node', parameters=[params, {'use_sim_time': True}], output='screen')
     ])

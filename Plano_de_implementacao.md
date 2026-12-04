@@ -49,14 +49,44 @@ O launch do desafio inicia o mundo, o avaliador, os marcadores e os obstáculos 
 ### Checklist
 
 - [ ] Iniciar a arena do desafio e verificar se o mundo e os marcadores aparecem.
-- [ ] Separar o bringup do robô em duas responsabilidades: iniciar o simulador e inserir/configurar o robô.
+- [X] Separar o bringup do robô em duas responsabilidades: iniciar o simulador e inserir/configurar o robô.
 - [ ] Inserir o robô próximo de `HOME=(0,0)`, em espaço livre.
-- [ ] Usar o mesmo nome de modelo no spawn e no argumento `robot_name` da arena. O launch atual usa `meu_robo`; o padrão da arena é `student_robot`.
-- [ ] Garantir que haja apenas um `gzserver`, um robô e uma instância de cada controlador.
-- [ ] Confirmar que `/gazebo/model_states` contém o nome correto do robô.
+- [X] Usar o mesmo nome de modelo no spawn e no argumento `robot_name` da arena: `meu_robo`.
+- [X] Garantir que haja apenas um `gzserver`, um robô e uma instância de cada controlador na execução verificada.
+- [X] Confirmar que `/gazebo/model_states` contém o nome correto do robô.
 - [ ] Conferir visualmente os pontos das estações e sua acessibilidade.
-- [ ] Confirmar que o plano horizontal do LiDAR intercepta a geometria dos obstáculos móveis.
+- [X] Confirmar que o plano horizontal do LiDAR intercepta a geometria dos obstáculos móveis.
 - [ ] Documentar qualquer ajuste necessário às estações, explicando o motivo e preservando as regras do desafio.
+
+Progresso: `./iniciar_arena.sh` inicia a arena, aguarda os oito marcadores e
+abre a interface em processo separado. O servidor, o avaliador, os modelos do
+galpão e os oito marcadores foram confirmados; uma captura da janela mostrou o
+galpão e várias placas, mas não todas as estações. `spawn_robot.launch.py` foi testado na arena e ativou os dois
+controladores. Detalhes no README.
+
+O spawn foi configurado explicitamente em `x=0.0`, `y=0.0`, coincidente com
+`HOME`. O robô já estava em movimento durante esta verificação; falta confirmar
+visualmente a área livre na pose inicial, sem interromper a exploração atual.
+Foram observados um `gzserver`, um modelo `meu_robo`, um publicador de estado e
+uma instância ativa de cada controlador. O parâmetro do avaliador também era
+`meu_robo`. Esses números descrevem a execução atual e devem ser rechecados após
+reiniciar a simulação.
+
+Verificação adicional: `/gazebo/model_states` publicou um `meu_robo` e os oito
+marcadores nas coordenadas de `stations.json`; o avaliador confirmou
+`robot_name=meu_robo`. Uma captura da janela mostrou o galpão e várias placas,
+mas a vista não cobriu todas as estações nem comprovou sua acessibilidade.
+
+Geometria do LiDAR: o TF `base_link → lidar_link` foi alterado de 0,19 m
+para 0,24 m em Z, eliminando retornos laterais do próprio robô em mundo vazio.
+Com a altura anteriormente medida de `base_link` de aproximadamente 0,034 m,
+o plano fica a cerca de 0,274 m do piso. As colisões dos três obstáculos ocupam, respectivamente,
+Z=0,02–0,98 m, Z=0,02–1,04 m e Z=0,02–0,94 m. O plano cruza as três faixas;
+isso não substitui um teste de detecção pelo `LaserScan` em movimento.
+
+Estações: nenhum ajuste de coordenadas foi realizado ou comprovado necessário.
+A acessibilidade completa ainda não foi validada; qualquer ajuste posterior deve
+ser justificado por medições e preservar as regras e a tolerância do desafio.
 
 Comandos úteis de diagnóstico:
 
@@ -77,15 +107,98 @@ Os slides exigem ruído considerável nos sensores **e no movimento**. O projeto
 
 ### Checklist
 
-- [ ] Confirmar o tipo e a taxa do LiDAR efetivamente publicado; o roteiro local indica `LaserScan` em `/lidar_plugin/out`.
-- [ ] Verificar alcance, campo de visão e frame do LiDAR.
-- [ ] Confirmar a publicação de odometria, IMU e `/clock`.
-- [ ] Medir o comportamento do robô sob comandos repetidos e verificar a diferença entre movimento real e estimado.
+- [X] Confirmar o tipo e a taxa do LiDAR efetivamente publicado; o roteiro local indica `LaserScan` em `/lidar_plugin/out`.
+- [X] Verificar alcance, campo de visão e frame do LiDAR.
+- [X] Confirmar a publicação de odometria, IMU e `/clock`.
+- [X] Medir o comportamento do robô sob comandos repetidos e verificar a diferença entre movimento real e estimado.
 - [ ] Identificar onde o ruído de movimento será aplicado e garantir que a configuração usada na avaliação mantém incerteza considerável.
-- [ ] Conferir a cadeia TF: `map → odom → base_link → lidar_link`.
-- [ ] Garantir um único publicador para cada transformação dinâmica, especialmente `odom → base_link`.
-- [ ] Usar `use_sim_time:=true` nos nós que dependem do relógio da simulação.
-- [ ] Guardar os parâmetros de ruído usados na execução final.
+- [X] Conferir a cadeia TF: `map → odom → base_link → lidar_link`.
+- [X] Garantir um único publicador para cada transformação dinâmica, especialmente `odom → base_link`, na configuração testada.
+- [X] Usar `use_sim_time:=true` nos nós próprios que dependem do relógio da simulação.
+- [ ] Guardar os parâmetros de ruído usados na execução final. Perfil previsto e registro de ensaio preliminar disponíveis em `PERFIL_EXECUCAO_FINAL.md`; confirmar e salvar os valores efetivos na execução final da missão.
+
+Auditoria em simulação isolada: controlador diferencial publica `odom → base_link`,
+SLAM publica `map → odom` e `robot_state_publisher` publica as transformações
+das rodas e dos sensores. `ekf.yaml` mantém `publish_tf: false`. A árvore foi
+verificada em execução; a unicidade depende de não iniciar instâncias extras ou
+um segundo localizador. `robot_state_publisher`, nó de perturbação, controlador
+e SLAM reportaram `use_sim_time=true`. O explorador também foi configurado para
+relógio de simulação. O watchdog usa relógio monotônico e foi testado com a
+simulação pausada. O avaliador externo conserva seu próprio relógio de parede.
+
+Validação parcial em 02/12/2026, na arena isolada (sem iniciar a prova):
+`motion_noise_node` confirmou `enabled=true`, `linear_gain_stddev=0.20` e
+`angular_drift_per_linear=0.20`. Três comandos curtos de 0,08 m/s por 1,5 s
+de tempo real produziram deslocamentos reais de 0,0103, 0,0097 e 0,0113 m;
+a odometria indicou 0,0609, 0,0611 e 0,0644 m. O perfil perturba os comandos,
+mas a intensidade efetiva no movimento não foi validada com comparação
+controlada em poses equivalentes; a divergência entre deslocamentos requer
+investigação antes de aceitar o perfil para a entrega.
+
+Em ensaio limitado a 15 s, `mission.launch.py` declarou os waypoints 1 e 2
+alcançados e enviou o terceiro, baseado na odometria. O teste foi interrompido
+por tempo; não comprova chegada física nem conclusão da missão. A missão
+logística do desafio ainda não está integrada ao avaliador, Nav2 e árvore de
+comportamentos, e portanto não foi executada ou pontuada.
+
+Medição na arena durante aproximadamente 25 s de tempo real: o tópico
+`/lidar_plugin/out` publicou `sensor_msgs/msg/LaserScan` a cerca de 11,49 Hz
+em tempo real; a taxa configurada é 15 Hz no tempo de simulação. O scan contém
+720 amostras, frame `lidar_link`, intervalo de alcance declarado de 0,12–12 m
+e ângulos de -1,5708 a +1,5708 rad (aproximadamente 180°). Foram recebidas
+mensagens de `/imu_plugin/out` (~75,06 Hz),
+`/diff_drive_base_controller/odom` (~38,85 Hz) e `/clock` (~7,83 Hz), também
+medidas em tempo real. As taxas variam com a velocidade da simulação e a carga;
+os limites de alcance são os informados pelo sensor, não um teste de precisão.
+
+Experimento na arena: três comandos consecutivos de 0,08 m/s durante 1,5 s de
+tempo real, com pausa de 1 s, sem outros publicadores de velocidade. A distância
+medida pelo Gazebo em cada tentativa foi 0,0007 m, 0,0006 m e 0,0006 m;
+a odometria das rodas indicou 0,0481 m, 0,0473 m e 0,0465 m. O LiDAR indicava
+mais de 0,75 m no setor frontal testado. A causa da divergência não foi
+determinada: verificar colisões laterais, contato das rodas e deslizamento antes
+de considerar o movimento adequado. As medidas são deslocamentos entre início
+e fim, e o comando foi temporizado em tempo real, não na simulação.
+
+Com `slam.launch.py odom_noise:=false`, foi possível consultar a transformação
+`map → lidar_link` e, em verificação anterior, `base_link → lidar_link`; a
+cadeia estava disponível na sessão testada. Uma nova verificação será necessária
+com a solução de localização e o Nav2 finais.
+
+Atualização em 04/12/2026: o explorador agora verifica progresso usando TF e
+mudança entre scans, interrompe em dados antigos ou insuficientes, alterna
+giros de recuperação e limita tentativas. O sensor traseiro e a ré automática
+foram posteriormente removidos; o nó para se não houver espaço para girar.
+Na integração com o warehouse, detectou falta de progresso e interrompeu por
+falta de espaço para girar; não demonstrou saída de todas as obstruções.
+Uma nova medição em mundo livre com a esfera experimental sem atrito está em
+`registros_ruido/odometria_caster_2026-12-04/RESULTADO.md`; os URDFs de
+produção não definem essa propriedade de atrito zero; posteriormente, o script
+inserir_robo.sh passou a aplicar `caster_frictionless:=true` à descrição ativa.
+O desempenho desse perfil em curvas e no warehouse ainda precisa de validação.
+
+Investigação de contato em 02/12/2026: em quatro repetições com o modelo
+original, a distância real média foi 0,33705 m, a odometria 0,45827 m e o
+arco das rodas 0,45829 m. Gazebo reportou contatos das duas rodas e da esfera
+fixa com o piso. Uma variante diagnóstica com atrito zero somente na esfera
+reduziu a diferença média em três avanços sequenciais: real 0,60309 m e
+odometria 0,59333 m. Isso aponta forte contribuição do arrasto da esfera,
+sem comprovar desempenho no galpão ou em curvas. O URDF de produção não foi
+alterado. Detalhes: `registros_ruido/investigacao_contato_2026-12-02/`.
+
+Comparação controlada posterior em mundo livre: com o mesmo comando de
+0,2 m/s por 3 s simulados e Gazebo reiniciado, sem ruído o deslocamento real
+foi 0,3446 m e a odometria 0,4666 m; com ruído, 0,3415 m e 0,4649 m.
+A diferença persiste sem perturbação; ainda é necessário investigar sua causa e
+repetir no galpão. Método e dados: `registros_ruido/comparacao_movimento_2026-12-02/`.
+
+Incerteza de movimento: `motion_noise_node` perturba os comandos antes do
+controlador de rodas, com desvios relativos de 20% por padrão. Em teste isolado,
+foram observadas variações de comando e deslocamento físico, além de parada por
+timeout. A fonte única de odometria e TF `odom → base_link` é o controlador
+diferencial; SLAM usa essa TF. O modo antigo `odom_noise:=true` foi desativado
+por inconsistência de TF. Ainda é necessário validar a intensidade e a execução
+da missão no galpão, cuja movimentação apresentou divergência anterior.
 
 ```bash
 ros2 topic type /lidar_plugin/out
@@ -105,13 +218,46 @@ A abordagem recomendada para a prova é mapear o galpão antes da execução e n
 
 ### Checklist de mapeamento
 
-- [ ] Executar o robô no warehouse com LiDAR e odometria funcionando.
-- [ ] Configurar o `slam_toolbox` para o tópico de `LaserScan` e os frames reais.
+- [X] Executar o robô no warehouse com LiDAR e odometria funcionando.
+- [X] Configurar o `slam_toolbox` para o tópico de `LaserScan` e os frames reais.
 - [ ] Percorrer corredores e regiões das estações, fechando ciclos quando possível.
-- [ ] Salvar o mapa e sua configuração.
+- [X] Salvar o mapa e sua configuração (captura parcial; substituir após completar e validar o mapeamento).
 - [ ] Conferir paredes, estantes, passagens e áreas livres no RViz.
 - [ ] Verificar se o mapa cobre todas as estações necessárias.
 - [ ] Registrar resolução, origem e versão do mundo usado para gerar o mapa.
+
+Novo ensaio com explorador atualizado em 04/12/2026: detectou-se que o LiDAR
+no modelo original media cerca de 0,125 m nos dois lados mesmo em mundo vazio.
+A elevação de 0,19 para 0,24 m eliminou esses retornos no teste isolado. Com o
+LiDAR elevado e o explorador atualizado, o robô fez uma tentativa de giro e
+depois entrou em `HALTED` por espaço insuficiente; menor distância a `RACK_B`
+observada em 80 s: 2,127 m. Não se demonstrou chegada às estações ou ciclo.
+Captura, parâmetros e grafo: `mapas/ensaio_explorer_atualizado_2026-12-04/lidar_ajustado/`.
+As janelas e trajetórias diferem das do teste anterior, não permitindo afirmar
+melhoria de cobertura. O mapa continua parcial.
+
+Ensaio adicional em 04/12/2026: o explorador percorreu um trecho e se aproximou
+da região de `RACK_B`, mas a menor distância observada foi 1,60 m; o robô ficou
+praticamente parado por mais de 40 s perto de `(4,709, -0,590)` em `world`.
+Não foi demonstrada visita às estações nem fechamento de ciclo. A captura
+parcial, parâmetros ativos e grafo foram salvos em
+`mapas/ensaio_2026-12-04/final_parcial/`, com física pausada. O script
+`./salvar_mapa.sh [diretorio]` permite salvar novas capturas sem sobrescrever.
+O mapa precisa ser refeito ou complementado e validado antes da prova.
+
+Ensaio em 02/12/2026: o robô operou no warehouse com `/lidar_plugin/out`,
+`/diff_drive_base_controller/odom` e `/map`. Em uma janela de 35 s foram
+recebidos 517 scans, 1.731 odometrias e 36 mapas; o LiDAR usou `lidar_link`.
+O SLAM foi configurado com `map`, `odom`, `base_link`, alcance de 0,12–12 m e
+tempo de simulação. O explorador percorreu uma região, mas nessa amostra a
+distância real mínima a `RACK_A` e `RACK_B` foi 5,26 m e 2,64 m; não se
+comprovou visita às estações ou fechamento de ciclo. Outro trecho de 35 s foi
+ainda mais distante das estações. O explorador reativo não planeja cobertura.
+
+O mapa `mapas/warehouse_parcial_2026-12-02.yaml` e sua imagem foram salvos
+antes de reiniciar o SLAM com alcance mínimo ajustado. São apenas evidência
+preliminar; não foram validados para navegação nem demonstram cobertura ou
+fechamento de ciclo. O percurso completo permanece pendente.
 
 ### Checklist de localização
 
@@ -150,7 +296,7 @@ A árvore interna do Nav2 trata a execução da navegação; a árvore da missã
 - [ ] Configurar no costmap local o `LaserScan` correto, com marcação e limpeza de obstáculos.
 - [ ] Ajustar inflação para manter distância das estantes sem fechar corredores transitáveis.
 - [ ] Ajustar velocidades e acelerações para a base diferencial.
-- [ ] Remapear a saída de velocidade do Nav2 para `/diff_drive_base_controller/cmd_vel_unstamped` e confirmar que o tipo de mensagem é compatível.
+- [ ] Remapear a saída de velocidade do Nav2 para `/cmd_vel` (entrada do nó de perturbação) e confirmar que o tipo de mensagem é compatível.
 - [ ] Garantir que nenhum outro nó publique comandos de movimento durante a missão.
 - [ ] Ajustar tolerâncias de chegada: a posição real precisa ficar dentro da tolerância do avaliador, cujo padrão é **0,65 m**; usar uma meta de navegação mais restrita, com margem para erro de localização.
 - [ ] Testar navegação para cada estação individualmente, com ruído.

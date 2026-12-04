@@ -19,7 +19,7 @@ def generate_launch_description():
              parameters=[controller_config, {'use_sim_time': True},
                          {'max_linear_speed': 0.6},
                          {'max_angular_speed': 1.5}],
-             remappings=[odom, ('/cmd_vel', '/diff_drive_base_controller/cmd_vel_unstamped')],
+             remappings=[odom, ('/cmd_vel', '/cmd_vel')],
              output='screen'),
         Node(package='meu_robo_control', executable='mission_node',
              parameters=[config, {'use_sim_time': True}],

@@ -35,7 +35,7 @@ def generate_launch_description():
             ],
             remappings=[
                 ('/odom', '/odometry/filtered'),
-                ('/cmd_vel', '/diff_drive_base_controller/cmd_vel_unstamped'),
+                ('/cmd_vel', '/cmd_vel'),
             ],
             condition=IfCondition(use_fusion),
             output='screen',
@@ -49,7 +49,7 @@ def generate_launch_description():
             ],
             remappings=[
                 ('/odom', '/diff_drive_base_controller/odom'),
-                ('/cmd_vel', '/diff_drive_base_controller/cmd_vel_unstamped'),
+                ('/cmd_vel', '/cmd_vel'),
             ],
             condition=UnlessCondition(use_fusion),
             output='screen',

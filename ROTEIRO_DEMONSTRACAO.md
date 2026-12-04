@@ -1,5 +1,10 @@
 # Roteiro de demonstração — `meu_robo_control`
 
+> **Desatualizado:** o modo `slam.launch.py odom_noise:=true` descrito abaixo
+> foi desativado por inconsistência entre odometria e TF. Consulte a seção
+> “Perturbação de movimento e odometria” do README para o fluxo atual; os
+> experimentos deste roteiro precisam ser refeitos antes de uma demonstração.
+
 Todos os experimentos usam odometria relativa. GPS não é usado para corrigir a pose.
 
 ## Preparação

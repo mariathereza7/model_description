@@ -1,0 +1,5 @@
+waiting for service to become available...
+requester: making request: slam_toolbox.srv.SerializePoseGraph_Request(filename='/home/vick/ros2_ws/mapas/ensaio_explorer_atualizado_2026-12-04/antes_ajuste_lidar/grafo')
+
+response:
+slam_toolbox.srv.SerializePoseGraph_Response(result=0)

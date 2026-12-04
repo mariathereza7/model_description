@@ -16,7 +16,7 @@ def generate_launch_description():
             parameters=[params, {'use_sim_time': True}],
             remappings=[
                 ('/odom', '/diff_drive_base_controller/odom'),
-                ('/cmd_vel', '/diff_drive_base_controller/cmd_vel_unstamped'),
+                ('/cmd_vel', '/cmd_vel'),
             ],
         ),
     ])

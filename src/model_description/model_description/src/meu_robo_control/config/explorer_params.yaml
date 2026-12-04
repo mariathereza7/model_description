@@ -1,10 +1,23 @@
 explorer_node:
   ros__parameters:
     scan_topic: /lidar_plugin/out
-    cmd_vel_topic: /diff_drive_base_controller/cmd_vel_unstamped
+    cmd_vel_topic: /cmd_vel
     linear_speed: 0.18
     turn_speed: 0.65
     safe_distance: 0.65
     critical_distance: 0.38
     turn_time: 1.4
     control_rate: 10.0
+    map_topic: /map
+    scan_timeout: 1.0
+    pose_timeout: 3.0
+    progress_window: 5.0
+    min_progress: 0.08
+    min_scan_change: 0.035
+    map_timeout: 5.0
+    turn_clearance: 0.30
+    stop_time: 0.5
+    max_recovery_attempts: 4
+    revisit_radius: 0.5
+    revisit_min_path: 2.0
+    revisit_cooldown: 30.0

@@ -15,7 +15,7 @@ def generate_launch_description():
         Node(package='meu_robo_control', executable='maneuver_pose_node',
              parameters=[params, {'use_sim_time': True}],
              remappings=[('/odom', '/diff_drive_base_controller/odom'),
-                         ('/cmd_vel', '/diff_drive_base_controller/cmd_vel_unstamped')],
+                         ('/cmd_vel', '/cmd_vel')],
              output='screen'),
         Node(package='meu_robo_control', executable='mission_node',
              parameters=[waypoints, {'use_sim_time': True}],

@@ -1,0 +1,1 @@
+<sdf version='1.6'><world name='default'><include><uri>model://ground_plane</uri></include><include><uri>model://sun</uri></include><plugin name='state' filename='libgazebo_ros_state.so'><ros><namespace>/gazebo</namespace></ros><update_rate>30</update_rate></plugin></world></sdf>

@@ -1,0 +1,7 @@
+motion_noise_node:
+  ros__parameters:
+    linear_gain_stddev: 0.20
+    angular_gain_stddev: 0.20
+    angular_drift_per_linear: 0.20
+    seed: 7
+    timeout_sec: 0.35

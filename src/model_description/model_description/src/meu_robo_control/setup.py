@@ -33,6 +33,7 @@ setup(
             'gps_to_local_node = meu_robo_control.gps_to_local_node:main',
             'maneuver_pose_node = meu_robo_control.maneuver_pose_node:main',
             'rmse_node = meu_robo_control.rmse_node:main',
+            'motion_noise_node = meu_robo_control.motion_noise_node:main',
             'odom_noise_node = meu_robo_control.odom_noise_node:main',
             'explorer_node = meu_robo_control.explorer_node:main',
         ],
