@@ -1,0 +1,17 @@
+{
+  "resultado": "contato detectado",
+  "codigo": 1,
+  "duracao_s": 250.8,
+  "monitores": [
+    {
+      "wall": 1796812413.981052,
+      "pairs": 939828,
+      "hits": 44
+    },
+    {
+      "wall": 1796812413.9926538,
+      "pairs": 909058,
+      "hits": 0
+    }
+  ]
+}

@@ -48,7 +48,7 @@ O launch do desafio inicia o mundo, o avaliador, os marcadores e os obstáculos 
 
 ### Checklist
 
-- [ ] Iniciar a arena do desafio e verificar se o mundo e os marcadores aparecem.
+- [X] Iniciar a arena do desafio e verificar se o mundo e os marcadores aparecem.
 - [X] Separar o bringup do robô em duas responsabilidades: iniciar o simulador e inserir/configurar o robô.
 - [ ] Inserir o robô próximo de `HOME=(0,0)`, em espaço livre.
 - [X] Usar o mesmo nome de modelo no spawn e no argumento `robot_name` da arena: `meu_robo`.
@@ -221,10 +221,36 @@ A abordagem recomendada para a prova é mapear o galpão antes da execução e n
 - [X] Executar o robô no warehouse com LiDAR e odometria funcionando.
 - [X] Configurar o `slam_toolbox` para o tópico de `LaserScan` e os frames reais.
 - [ ] Percorrer corredores e regiões das estações, fechando ciclos quando possível.
-- [X] Salvar o mapa e sua configuração (captura parcial; substituir após completar e validar o mapeamento).
+- [X] Salvar o mapa e sua configuração (captura parcial para testes de localização; validar ou substituir antes da missão final).
 - [ ] Conferir paredes, estantes, passagens e áreas livres no RViz.
 - [ ] Verificar se o mapa cobre todas as estações necessárias.
-- [ ] Registrar resolução, origem e versão do mundo usado para gerar o mapa.
+- [X] Registrar resolução e origem do mapa provisório escolhido.
+- [ ] Confirmar e registrar a versão do mundo efetivamente usada ao gerar o mapa provisório.
+
+**Mapa provisório para iniciar a localização:**
+`mapas/mapeamento_20261208_135821/mapa.yaml`, com imagem `mapa.pgm`,
+parâmetros ativos e grafo serializado no mesmo diretório. O YAML registra
+resolução de `0,05 m/pixel` e origem `[-5,92, -8,82, 0]` no frame do mapa;
+essa origem, por si só, não define a transformação entre `map` e `world`.
+O ambiente está fixado no commit AWS
+`ee0af733315e78432408c3cd98d378ecee5f767c` e no commit do desafio
+`866d0e0f92c9d7fbb3badd765d699b24f1a9a9b2`. A captura não registrou esses
+commits no momento da geração, portanto ainda é necessário confirmar sua
+proveniência antes de declarar a versão do mundo comprovada para esse mapa.
+
+É possível avançar com `map_server` e AMCL usando essa captura para testes
+provisórios. O percurso pelas regiões das estações, a inspeção visual, a
+cobertura e a validação para a missão final continuam pendentes. O mapa
+resgatado em `mapas/resgate_20261208_155059/` é uma alternativa parcial,
+publicada antes da interrupção do SLAM e sem grafo serializado.
+
+Em 08/12/2026 foi acrescentada uma recuperação por avanço curto em arco,
+sem ré, quando há espaço à frente e no lado escolhido. No canto observado,
+o LiDAR indicou aproximadamente 0,657 m à frente, 0,179 m à esquerda e
+mais de 2 m à direita; um teste automatizado com esses valores confirmou a
+escolha de avançar para a direita. Em um ensaio no warehouse, após reiniciar
+o explorador, o robô seguiu em movimento, mas parou em outra região sem
+espaço observado. O comportamento ainda não garante saída do canto ou cobertura.
 
 Novo ensaio com explorador atualizado em 04/12/2026: detectou-se que o LiDAR
 no modelo original media cerca de 0,125 m nos dois lados mesmo em mundo vazio.
@@ -261,11 +287,58 @@ fechamento de ciclo. O percurso completo permanece pendente.
 
 ### Checklist de localização
 
-- [ ] Configurar `map_server` e uma solução de localização, por exemplo AMCL com o mapa salvo.
-- [ ] Inicializar a pose do robô perto de `HOME`.
-- [ ] Validar a sobreposição do LiDAR com o mapa em vários pontos do galpão.
-- [ ] Confirmar que a localização continua coerente depois de curvas e percursos longos.
-- [ ] Definir explicitamente a relação entre as coordenadas das estações no frame `world` e o frame `map`.
+- [X] Configurar `map_server` e AMCL com o mapa salvo (parâmetros de ruído ainda sujeitos à validação na missão).
+- [X] Inicializar a pose do robô perto de `HOME` em ensaio isolado.
+- [ ] Validar a sobreposição do LiDAR com o mapa em vários pontos do galpão (ensaiada em sete regiões; discrepâncias em RACK_A e áreas desconhecidas próximas de RACK_D).
+- [ ] Confirmar que a localização continua coerente depois de curvas e percursos longos (ensaios de 6,13 m e 14,0 m passaram, mas houve perda em operação posterior).
+- [X] Definir explicitamente a relação entre as coordenadas das estações no frame `world` e o frame `map` para o mapa usado.
+
+Em 08/12/2026, `iniciar_localizacao.sh` iniciou `map_server`, AMCL e o
+gerenciador de ciclo de vida com o mapa provisório; os nós ficaram ativos e
+usaram tempo de simulação. O AMCL consumiu `/lidar_plugin/out`, e uma pose
+inicial estimada a partir do alinhamento do scan com o mapa foi aceita. Em um
+percurso curto próximo de HOME, com avanço e giro, a comparação entre pontos
+válidos do LiDAR e os obstáculos no mapa apresentou proporção entre 94% e 100%
+dos pontos a menos de 0,20 m da ocupação mais próxima. Os quatro pontos medidos
+ficaram próximos entre si e não comprovam localização em vários locais do
+galpão nem depois de percursos longos. Os dados estão em
+`diagnosticos/localizacao_20261208/resultados_ensaio.json`.
+
+A calibração `map ← world` foi refinada pelo alinhamento independente de scans
+em seis posições e conferida em sete, resultando em translação `(1,7705 m,
+2,4584 m)` e rotação `-0,1585 rad`. Os sete ajustes apresentaram dispersão
+máxima aproximada de 0,055 m em x, 0,032 m em y e 0,012 rad em orientação.
+Valores, mapa associado e frames estão em
+`config/transformacao_world_map.yaml`; `./converter_estacoes.sh` converte os
+pontos sem criar publicador adicional de TF. A estimativa anterior `(1,58 m,
+2,46 m, -0,145 rad)` foi substituída pela calibração multiponto.
+
+Com essa relação, dois percursos contínuos guiados pela pose real do simulador
+para fins de teste cobriram 6,13 m e 14,0 m, com curvas. No segundo percurso,
+HOME → RACK_A → AUDIT → PACK_A → HOME, 86 amostras apresentaram diferença de
+posição AMCL em relação à referência convertida de 0,072 m em média e 0,163 m
+no máximo; maior diferença angular foi 0,038 rad. Esse ensaio não valida
+navegação autônoma. `./definir_pose_inicial.sh --home` inicializa o AMCL para
+o robô em HOME com orientação zero no mundo.
+
+Os scans foram também comparados com a grade em posições de estações após
+reposicionamento no simulador e reinicialização do AMCL. RACK_C ficou em área
+conhecida após a calibração; uma consulta posterior à grade ROS mostrou a célula
+da meta de RACK_D como livre, mas com áreas desconhecidas próximas. RACK_A teve
+cerca de 80% dos raios amostrados a menos de 0,20 m de ocupação. Portanto, a
+validação completa da sobreposição e o uso do mapa na missão permanecem
+pendentes. Resultados em `diagnosticos/localizacao_20261208/`.
+
+Em uma sessão posterior com teleop, a localização se perdeu: a pose do AMCL
+ficou aproximadamente 7,5 m distante da pose real convertida do simulador,
+embora a TF continuasse atualizada. A causa da perda não foi confirmada.
+A pose foi reinicializada manualmente, apenas para diagnóstico, usando a pose
+do simulador convertida para `map`; após isso, durante cerca de 12 s parado,
+a diferença ficou abaixo de 0,03 m e cerca de 86–87% dos pontos amostrados do
+LiDAR ficaram a menos de 0,20 m de uma ocupação no mapa. Essa reinicialização
+com pose real não é uma solução autônoma para a missão. Os percursos anteriores
+não garantem recuperação nem robustez em outros trajetos; a validação da
+localização permanece pendente.
 
 Esse último item é crítico: as estações do desafio estão em coordenadas `world`, enquanto as metas do Nav2 normalmente serão enviadas em `map`. É preciso medir e aplicar a transformação apropriada, ou gerar um mapa cuja origem tenha relação conhecida com o mundo. Apenas copiar `(x, y)` para uma meta em `map` pode levar o robô ao lugar errado.
 
@@ -290,18 +363,86 @@ A árvore interna do Nav2 trata a execução da navegação; a árvore da missã
 
 ### Checklist
 
-- [ ] Configurar `robot_base_frame`, frame global, tópico de odometria e tempo de simulação.
-- [ ] Definir o `footprint` a partir das dimensões reais do robô, incluindo margem.
-- [ ] Configurar a camada estática do costmap global e a camada de obstáculos.
-- [ ] Configurar no costmap local o `LaserScan` correto, com marcação e limpeza de obstáculos.
-- [ ] Ajustar inflação para manter distância das estantes sem fechar corredores transitáveis.
-- [ ] Ajustar velocidades e acelerações para a base diferencial.
-- [ ] Remapear a saída de velocidade do Nav2 para `/cmd_vel` (entrada do nó de perturbação) e confirmar que o tipo de mensagem é compatível.
+- [X] Configurar `robot_base_frame`, frame global, tópico de odometria e tempo de simulação.
+- [X] Definir o `footprint` a partir das dimensões reais do robô, incluindo margem.
+- [X] Configurar a camada estática do costmap global e a camada de obstáculos (marcação e limpeza testadas nos três modelos do desafio).
+- [X] Configurar no costmap local o `LaserScan` correto, com marcação e limpeza de obstáculos (testadas nos três modelos do desafio).
+- [X] Ajustar inflação para manter distância das estantes sem fechar os corredores das rotas testadas.
+- [X] Ajustar velocidades e acelerações para a base diferencial nas condições testadas.
+- [X] Remapear a saída de velocidade do Nav2 para `/cmd_vel` (entrada do nó de perturbação) e confirmar que o tipo de mensagem é compatível.
 - [ ] Garantir que nenhum outro nó publique comandos de movimento durante a missão.
-- [ ] Ajustar tolerâncias de chegada: a posição real precisa ficar dentro da tolerância do avaliador, cujo padrão é **0,65 m**; usar uma meta de navegação mais restrita, com margem para erro de localização.
-- [ ] Testar navegação para cada estação individualmente, com ruído.
-- [ ] Testar passagem e espera diante dos três obstáculos móveis sem usar o tópico de diagnóstico deles como sensor.
-- [ ] Testar cancelamento de meta, recuperação e parada segura quando uma rota falhar.
+- [X] Bloquear o encaminhamento ao controlador quando um publicador concorrente for detectado durante a navegação, após a descoberta pelo ROS.
+- [X] Ajustar tolerâncias de chegada: a posição real precisa ficar dentro da tolerância do avaliador, cujo padrão é **0,65 m**; usar uma meta de navegação mais restrita, com margem para erro de localização.
+- [X] Testar navegação para cada estação individualmente, com ruído.
+- [X] Testar passagem diante dos três tipos de obstáculos móveis sem usar o tópico de diagnóstico deles como sensor, nos cenários controlados.
+- [ ] Demonstrar espera segura diante de bloqueio persistente e retomada após a liberação.
+- [X] Testar cancelamento de meta e parada após o cancelamento.
+- [X] Testar recuperação e parada segura quando uma rota falhar, para uma meta fora do mapa.
+
+Configuração atual em `config/nav2_params.yaml`: footprint retangular
+`0,54 × 0,49 m`, incluindo margem sobre chassi e rodas; costmap global em
+`map`, local em `odom`, fonte `/lidar_plugin/out`, velocidade máxima inicial
+de `0,12 m/s` no comando e tolerância de posição de `0,20 m`. As árvores de navegação não
+incluem recuperação de ré. `iniciar_navegacao.sh` impede a inicialização se
+houver publicador de `/cmd_vel` ou nós incompatíveis antes do bringup. Durante
+a navegação, habilita uma proteção no nó de perturbação que bloqueia a saída
+ao controlador se detectar outro publicador. A descoberta ROS não é instantânea
+e a proteção não impede outro processo de publicar. No ensaio, o único
+publicador autorizado foi `velocity_smoother`, em `geometry_msgs/Twist`.
+
+**Primeiro ensaio, antes da atualização:** o Nav2 declarou sucesso
+para uma meta a cerca de 0,7 m, mas o robô não chegou. O log registrou TF
+antiga e os servidores de controle e planejamento travaram ao encerrar. O
+ambiente usava `tf2` e `tf2_ros` 0.25.23; há um
+[defeito conhecido nessa versão](https://github.com/ros2/geometry2/issues/992)
+que pode produzir bloqueio de TF e apresenta sintomas compatíveis. A ligação
+com esta falha ainda precisa ser confirmada após atualizar para 0.25.24 ou
+superior e repetir os testes. `iniciar_navegacao.sh` bloqueia as versões
+anteriores; `enviar_meta.sh` também verifica a pose após o resultado, mas isso
+não protege clientes que chamem a ação diretamente. Evidências em
+`diagnosticos/nav2_20261208/`. A repetição após a atualização está descrita
+abaixo; os demais itens permanecem necessários antes da missão final.
+
+**Repetição após atualização:** com `tf2` e `tf2_ros` 0.25.24, os nós foram
+reiniciados em arena isolada. A meta curta foi concluída: a distância real à
+meta em amostra posterior foi 0,086 m, com tolerância configurada de 0,20 m.
+O cancelamento via `Ctrl+C` foi corrigido e aceito; após a parada, o robô
+deslocou-se 0,0076 m em cinco segundos. Os três obstáculos foram colocados
+separadamente diante do robô parado e removidos: as células observadas nos
+costmaps local e global passaram de custo 0 para 100 e retornaram a 0.
+
+Um carrinho foi movido transversalmente enquanto o Nav2 tentava passar. Após
+30 s, a meta não havia terminado e o teste a cancelou; o último comando foi
+zero. A menor leitura frontal foi 0,364 m. Não foi feita medição de contatos,
+logo o ensaio não demonstra passagem segura nem ausência de colisão. Também
+houve avisos de atraso da árvore e timeout de solicitação de planejamento.
+Naquele momento permaneciam pendentes os testes de passagem, espera,
+recuperação, estações e margens; veja os ensaios posteriores abaixo.
+Detalhes: `diagnosticos/nav2_20261208/tf02524/RESULTADOS.md`.
+
+Em outro ensaio com o segundo carrinho móvel e a configuração inicial de
+footprint `0,46 × 0,41 m`, o Gazebo registrou um contato entre o carrinho e a
+roda direita. Foram então aumentados o footprint para `0,54 × 0,49 m` e a
+inflação para `0,55 m`, e reduzida a velocidade máxima de comando para
+`0,12 m/s`. A meta curta foi novamente alcançada, com distância real posterior
+de 0,132 m. Com as margens maiores, as três tentativas com obstáculos móveis
+foram canceladas pela margem preventiva do ensaio ou após 30 s, sem concluir
+as metas. A captura de contatos da repetição não recebeu mensagens; assim, não
+se comprovou ausência de contato nem passagem segura nessa repetição. Veja os
+ensaios posteriores abaixo.
+
+**Ensaios posteriores:** as oito metas (sete estações e HOME) foram concluídas
+em sequência, com ruído ativo e obstáculos em suas posições estacionadas; o
+maior erro de posição real medido foi 0,176 m. Os três tipos de obstáculos
+cruzaram o trajeto em cenários controlados: as metas foram concluídas e os
+monitores de contato não registraram colisões. Em outro cenário, dois carrinhos
+bloquearam um corredor durante 10 s simulados e a meta foi concluída sem contato,
+mas não foi demonstrada uma espera até a liberação: o robô continuou manobrando.
+Uma meta fora do mapa foi abortada após recuperação, com comando final zero.
+A injeção de um publicador concorrente bloqueou o comando ao controlador após
+sua descoberta; a publicação concorrente em si não é impedida. Os ensaios não
+substituem a missão completa com o gerenciador de obstáculos ativo. Dados e
+limitações: `diagnosticos/nav2_20261208/verificacao_estacoes/RESULTADOS.md`.
 
 ```bash
 ros2 action list | grep navigate
@@ -335,28 +476,45 @@ A ordem exata de envio dos comandos deve ser testada contra os eventos reais do 
 
 ### Checklist do protocolo
 
-- [ ] Criar cliente para `/challenge04/get_mission` e `/challenge04/get_task`.
-- [ ] Ler e interpretar os JSONs de missão, tarefas prontas e estações.
-- [ ] Publicar comandos JSON em `/challenge04/commands`.
-- [ ] Assinar `/challenge04/events` e `/challenge04/score`.
-- [ ] Observar o QoS `transient-local` de `/challenge04/mission`, caso esse tópico seja usado.
-- [ ] Enviar `submit_plan` com todas as tarefas pendentes e precedências válidas.
-- [ ] Para cada tarefa, enviar `navigate` com a estação lógica.
-- [ ] Converter a estação em meta Nav2 no frame correto.
-- [ ] Aguardar a validação de chegada do avaliador.
-- [ ] Enviar `complete` com o identificador da tarefa e confirmar a conclusão.
-- [ ] Tratar falha de navegação, timeout, cancelamento e mensagens inválidas sem avançar falsamente a missão.
-- [ ] Iniciar a prova apenas quando mapa, localização, Nav2 e planejador estiverem prontos.
+- [X] Criar cliente para `/challenge04/get_mission` e `/challenge04/get_task`.
+- [X] Ler e interpretar os JSONs de missão, tarefas prontas e estações.
+- [X] Publicar comandos JSON em `/challenge04/commands`.
+- [X] Assinar `/challenge04/events` e `/challenge04/score`.
+- [X] Observar o QoS `transient-local` de `/challenge04/mission`, caso esse tópico seja usado. A árvore assina o tópico com `transient-local` e consulta os serviços para obter o estado autoritativo.
+- [X] Enviar `submit_plan` com todas as tarefas pendentes e precedências válidas.
+- [X] Para cada tarefa, enviar `navigate` com a estação lógica.
+- [X] Converter a estação em meta Nav2 no frame correto.
+- [X] Aguardar a validação de chegada do avaliador.
+- [X] Enviar `complete` com o identificador da tarefa e confirmar a conclusão.
+- [X] Tratar falha de navegação, timeout, cancelamento e mensagens inválidas sem avançar falsamente a missão; testes de integração com avaliador real e Nav2 simulado.
+- [X] Iniciar a prova apenas quando mapa, localização, Nav2 e planejador estiverem prontos.
 
 ### Ordenação das tarefas
 
 A eficiência de sequência vale pontos. Como a missão tem poucas tarefas, uma solução direta é enumerar as ordens que respeitam as dependências e escolher a de menor distância euclidiana entre estações, começando pela pose atual do robô no momento da submissão. Essa é também a referência descrita pelo avaliador.
 
-- [ ] Construir o grafo de dependências.
-- [ ] Enumerar apenas ordens válidas.
-- [ ] Calcular o custo conforme o critério do desafio.
-- [ ] Submeter a melhor ordem e registrar a decisão.
-- [ ] Testar casos em que algumas tarefas já estejam concluídas.
+- [X] Construir o grafo de dependências.
+- [X] Enumerar apenas ordens válidas.
+- [X] Calcular o custo conforme o critério do desafio.
+- [X] Submeter a melhor ordem e registrar a decisão.
+- [X] Testar casos em que algumas tarefas já estejam concluídas.
+
+**Validação:** um teste ROS com o avaliador real e Nav2/sensores simulados
+completou T1 a T5; o avaliador aceitou a ordem `T1, T5, T3, T2, T4` com
+razão de eficiência 1,0. Isso valida o protocolo inicial, mas não demonstra
+uma missão física completa. Em Gazebo com Nav2 real e ruído, o plano foi aceito
+(razão 0,996); o robô navegou para RACK_A, e o evento dinâmico ocorreu antes
+que o Nav2 concluísse a meta. A árvore solicitou cancelamento e o Nav2 registrou
+que cancelou e parou o robô, sem declarar T1 concluída. Os testes posteriores de falhas estão detalhados abaixo; a missão física
+completa do desafio continua pendente.
+Em ensaio físico adicional, com a mudança de tarefas adiada apenas para o
+teste, o gerenciador de obstáculos continuou ativo desde STARTED. T1, T5 e T3
+foram confirmadas; durante a navegação para PACK_A, houve contato do chassi com
+o carrinho móvel 1. O monitor interrompeu a árvore e o Nav2 confirmou o
+cancelamento. Portanto, a missão inicial física completa ainda não foi
+validada, e a segurança com obstáculos móveis precisa ser corrigida e
+retestada. Os nove cenários isolados de falha do protocolo passaram.
+Detalhes: `diagnosticos/arvore_missao/RESULTADOS.md`.
 
 **Critério de conclusão:** o sistema completa uma missão inicial de ponta a ponta, respeitando dependências e recebendo confirmação do avaliador em cada operação.
 
@@ -366,17 +524,33 @@ Esta etapa merece teste isolado: a mudança pode chegar quando o robô estiver p
 
 ### Checklist
 
-- [ ] Detectar o evento de atualização e consultar novamente a missão.
-- [ ] Preservar tarefas já concluídas e atualizar destinos das pendentes.
-- [ ] Adicionar T6 e T7 ao plano, respeitando a dependência T6 → T7.
-- [ ] Cancelar uma meta ativa para `PACK_A` caso a estação tenha sido bloqueada.
-- [ ] Garantir que nenhuma nova navegação seja solicitada para a estação bloqueada.
-- [ ] Recalcular a ordem das tarefas pendentes a partir da posição atual.
-- [ ] Enviar o novo `submit_plan`.
-- [ ] Enviar `replan_ack` após atualizar o plano.
-- [ ] Retomar a execução pela próxima tarefa válida.
-- [ ] Testar a mudança antes e depois da conclusão de T2 ou T4.
-- [ ] Testar mudança durante navegação para `PACK_A`.
+- [X] Detectar o evento de atualização e consultar novamente a missão.
+- [X] Preservar tarefas já concluídas e atualizar destinos das pendentes.
+- [X] Adicionar T6 e T7 ao plano, respeitando a dependência T6 → T7.
+- [X] Cancelar uma meta ativa para `PACK_A` caso a estação tenha sido bloqueada.
+- [X] Impedir novas navegações à estação bloqueada depois que a atualização for recebida e processada.
+- [X] Recalcular a ordem das tarefas pendentes a partir da posição atual.
+- [X] Enviar o novo `submit_plan`.
+- [X] Enviar `replan_ack` após atualizar o plano.
+- [X] Retomar a execução pela próxima tarefa válida.
+- [X] Testar a mudança antes e depois da conclusão de T2 ou T4.
+- [X] Testar mudança durante navegação para `PACK_A`.
+
+**Validação:** nos seis cenários com avaliador real e Nav2 simulado, as sete
+tarefas foram confirmadas e o avaliador aceitou o plano e o `replan_ack`. Foram
+exercitadas mudanças antes e depois de T2, durante a navegação para PACK_A,
+com aceite tardio da meta, durante uma confirmação de tarefa e após as cinco tarefas iniciais. A recusa de cancelamento foi testada separadamente: a árvore interrompe o replanejamento, sem presumir que o robô parou. Após o recebimento
+da mudança não houve pedido de navegação para PACK_A; uma meta ativa foi
+cancelada antes do novo plano. Os resultados não são uma prova de movimento
+físico seguro. Como os eventos e comandos são assíncronos, não é possível
+impedir um comando que já esteja em trânsito antes de a mudança ser conhecida.
+
+Em Gazebo, com Nav2 real e evento normal de 45 s, a meta ativa foi cancelada,
+o avaliador aceitou o novo plano e o `replan_ack`, e a próxima navegação foi
+solicitada. O teste foi interrompido deliberadamente após a retomada, sem
+contatos registrados nesse intervalo. A execução física completa permanece
+pendente, inclusive pela colisão observada no ensaio anterior. Detalhes em
+`diagnosticos/replanejamento_dinamico/RESULTADOS.md`.
 
 **Critério de conclusão:** a missão continua após a mudança, sem visitar a estação bloqueada depois do evento, e o avaliador reconhece o plano atualizado.
 
@@ -396,22 +570,39 @@ A parcela de tempo decai linearmente com o tempo decorrido; por isso, vale prime
 
 ### Checklist de testes
 
-- [ ] Fazer uma execução de integração com obstáculos e evento dinâmico.
-- [ ] Repetir a prova com ruído de sensores e movimento habilitado.
-- [ ] Registrar início, eventos, tarefas concluídas, falhas, tempo e pontuação final.
-- [ ] Salvar logs ou rosbag dos tópicos relevantes.
-- [ ] Repetir a execução nas mesmas condições para avaliar consistência.
-- [ ] Testar recuperação após uma meta inacessível ou bloqueada.
-- [ ] Verificar que o reset do avaliador não é confundido com reset da posição do robô: o serviço não teletransporta o modelo.
+- [X] Fazer uma execução de integração com obstáculos e evento dinâmico.
+- [X] Repetir a prova com ruído de sensores e movimento habilitado.
+- [X] Registrar início, eventos, tarefas concluídas, falhas, tempo e pontuação final.
+- [X] Salvar logs ou rosbag dos tópicos relevantes.
+- [ ] Repetir a execução em condições reproduzíveis para avaliar consistência. Uma repetição com a mesma configuração nominal foi feita, mas o gerador de ruído não foi reiniciado e o estado físico não foi reproduzido exatamente.
+- [X] Testar recuperação após uma meta inacessível ou bloqueada. Ensaio isolado do Nav2 com meta fora do mapa: abortou após recuperações e parou; a retomada automática da missão não foi demonstrada.
+- [X] Verificar que o reset do avaliador não é confundido com reset da posição do robô: o serviço não teletransporta o modelo.
 - [ ] Gravar uma execução bem-sucedida mostrando a pontuação.
+
+**Evidências:** a primeira execução física terminou com `FINISHED/COMPLETED`,
+sete tarefas e 28,41 pontos. Na repetição, a árvore tratou o evento dinâmico e
+confirmou T1 e T5, mas houve timeout de navegação para RACK_B; os monitores de
+contato não registraram colisões. O rosbag da repetição tem 276,6 s e terminou
+antes da falha, por motivo ainda não identificado; o log da missão contém a
+falha. Não há vídeo de uma execução completa: a captura da janela RViz ficou
+preta neste ambiente. Portanto os dois últimos itens de consistência e vídeo
+permanecem pendentes. Detalhes e arquivos:
+`diagnosticos/pontuacao_20261209/RESULTADOS.md`.
+
+Na repetição, após o timeout da árvore, o avaliador permaneceu ativo até o
+limite e publicou `FINISHED/TIME_LIMIT`, com 21,28/30 e duas tarefas concluídas.
+
+O serviço `/challenge04/get_score` recalcula o tempo também depois de a prova
+terminar, podendo retornar pontuação inferior à emitida no término. Use a
+pontuação do evento `FINISHED` gravado durante a prova como resultado final.
 
 Uma matriz mínima de acompanhamento:
 
 | Execução | Ruído ativo | Evento tratado | Tarefas concluídas | Tempo | Pontos | Problema observado |
 |---|---|---|---:|---:|---:|---|
-| 1 |  |  |  |  |  |  |
-| 2 |  |  |  |  |  |  |
-| 3 |  |  |  |  |  |  |
+| 1 | Sim, configuração capturada após a prova | Sim | 7/7 | 316,53 s | 28,41/30 final | Sem captura de contatos nessa execução |
+| 2 | Sim, configuração capturada durante a prova | Sim | 2/7 | 346,2 s até término do processo | 21,28/30 final após limite de 600 s | Timeout ao navegar para RACK_B; sem contatos registrados |
+| 3 | Pendente | Pendente | — | — | — | Necessária repetição controlada |
 
 ## 9. Preparar README, vídeo e apresentação
 
@@ -419,26 +610,34 @@ Os slides distribuem a nota entre **README 10%, apresentação 40% e pontuação
 
 ### Checklist do README
 
-- [ ] Listar versões, dependências e instalação.
-- [ ] Descrever como compilar e executar, em ordem.
-- [ ] Explicar os parâmetros relevantes de ruído, mundo, mapa e localização.
-- [ ] Explicar o papel de cada prática anterior na tarefa final: modelo, controle, sensores, estimação, SLAM e navegação, conforme o que for efetivamente usado.
-- [ ] Explicar a árvore de comportamentos e o planejamento.
+- [X] Listar versões, dependências e instalação.
+- [X] Descrever como compilar e executar, em ordem.
+- [X] Explicar os parâmetros relevantes de ruído, mundo, mapa e localização.
+- [X] Explicar o papel de cada prática anterior na tarefa final: modelo, controle, sensores, estimação, SLAM e navegação, conforme o que for efetivamente usado.
+- [X] Explicar a árvore de comportamentos e o planejamento.
 - [ ] Adicionar vídeo de uma execução de sucesso e sua pontuação.
-- [ ] Documentar principais problemas e soluções.
-- [ ] Descrever melhorias possíveis e como implementá-las.
+- [X] Documentar principais problemas e soluções.
+- [X] Descrever melhorias possíveis e como implementá-las.
 - [ ] Informar a contribuição de cada integrante.
 - [ ] Comentar o código nos pontos em que decisões e interfaces precisem de explicação.
 
 ### Checklist da apresentação
 
-- [ ] Dividir a fala entre todos os integrantes.
+- [X] Dividir a fala entre todos os integrantes.
 - [ ] Demonstrar a execução e comentar decisões de implementação.
 - [ ] Mostrar mapa, localização, Nav2, sequência de tarefas e replanejamento.
 - [ ] Mostrar a pontuação e explicar eventuais falhas.
 - [ ] Ensaiar dentro dos 15 minutos.
 - [ ] Preparar uma gravação como apoio e testar previamente o ambiente da sala.
-- [ ] Reservar tempo para perguntas e evitar atraso.
+- [X] Reservar tempo para perguntas e evitar atraso.
+
+**Preparado:** o README foi atualizado com o papel das práticas, resultados,
+limites e melhorias. Há dez slides em `apresentacao/index.html` e falas em
+`APRESENTACAO_ROB_2026.md`, divididas entre Victoria e Maria Tereza, com
+15 minutos previstos e mais 5 para perguntas. A divisão é um roteiro de
+apresentação e não afirma contribuições individuais. A execução ao vivo, o
+ensaio cronometrado, a verificação da sala, as contribuições de cada integrante
+e o vídeo permanecem pendentes; o vídeo não foi produzido nesta etapa.
 
 Encontrar e corrigir um bug do repositório do desafio por pull request pode render pontuação extra segundo os slides; trate isso como atividade adicional depois que a execução principal estiver estável.
 

@@ -1,0 +1,58 @@
+[
+  {
+    "estacao": "HOME",
+    "status": 4,
+    "pontos": 2,
+    "comprimento_m": 0.023597022147555668,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "AUDIT",
+    "status": 4,
+    "pontos": 45,
+    "comprimento_m": 1.1580909044670684,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "PACK_A",
+    "status": 4,
+    "pontos": 121,
+    "comprimento_m": 3.0357036945601217,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "RACK_A",
+    "status": 4,
+    "pontos": 162,
+    "comprimento_m": 4.060360322890085,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "RACK_B",
+    "status": 4,
+    "pontos": 166,
+    "comprimento_m": 4.297692071469454,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "RACK_C",
+    "status": 4,
+    "pontos": 338,
+    "comprimento_m": 8.464832921995882,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "PACK_B",
+    "status": 4,
+    "pontos": 311,
+    "comprimento_m": 7.802105195757103,
+    "erro_fim_m": 0.0
+  },
+  {
+    "estacao": "RACK_D",
+    "status": 4,
+    "pontos": 404,
+    "comprimento_m": 10.134718965547178,
+    "erro_fim_m": 0.0
+  }
+]

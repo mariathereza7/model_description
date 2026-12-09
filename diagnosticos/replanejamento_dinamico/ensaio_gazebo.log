@@ -1,0 +1,29 @@
+Iniciando árvore da missão logística com replanejamento dinâmico.
+[INFO] [1796812826.370035878] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796812830.097692953] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796812831.059625412] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796812831.428872587] [arvore_missao]: Árvore: GET_MISSION
+[INFO] [1796812831.757334536] [arvore_missao]: Plano ótimo: ['T1', 'T5', 'T3', 'T2', 'T4']; distância 14.904 m
+[INFO] [1796812831.761558684] [arvore_missao]: Árvore: START
+[INFO] [1796812831.918085793] [arvore_missao]: Avaliador: {"event": "STARTED", "time_limit_sec": 600.0, "dynamic_event_delay_sec": 45.0, "stamp_wall_sec": 1796812831.91}
+[INFO] [1796812832.054422532] [arvore_missao]: Árvore: WAIT_PLAN
+[INFO] [1796812832.058138169] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "INITIAL", "task_order": ["T1", "T5", "T3", "T2", "T4"], "expected_pending": ["T1", "T2", "T3", "T4", "T5"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 0.998, "stamp_wall_sec": 1796812832.054}
+[INFO] [1796812832.058955000] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812832.343310663] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812832.345874289] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796812832.343}
+[INFO] [1796812832.346508065] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796812878.271874966] [arvore_missao]: Avaliador: {"event": "DYNAMIC_CHANGE", "blocked_station": "PACK_A", "rerouted_pending_tasks": {"T2": "PACK_B", "T4": "PACK_B"}, "added_tasks": ["T6", "T7"], "message": "PACK_A interditada; replaneje as entregas pendentes para PACK_B e inclua T6/T7.", "stamp_wall_sec": 1796812878.261}
+[INFO] [1796812878.278772951] [arvore_missao]: Árvore: REPLAN_WAIT_CANCEL
+[INFO] [1796812878.289402618] [arvore_missao]: Nav2 confirmou a solicitação de cancelamento.
+[INFO] [1796812878.401204718] [arvore_missao]: Árvore: REPLAN_GET_MISSION
+[INFO] [1796812878.884071619] [arvore_missao]: Novo plano ótimo: ['T1', 'T5', 'T3', 'T6', 'T2', 'T4', 'T7']; distância 20.682 m
+[INFO] [1796812878.888585574] [arvore_missao]: Árvore: REPLAN_WAIT_PLAN
+[INFO] [1796812878.904337883] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "DYNAMIC", "task_order": ["T1", "T5", "T3", "T6", "T2", "T4", "T7"], "expected_pending": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 1.0, "stamp_wall_sec": 1796812878.891}
+[INFO] [1796812878.907743626] [arvore_missao]: Árvore: REPLAN_WAIT_ACK
+[INFO] [1796812878.909729296] [arvore_missao]: Avaliador: {"event": "REPLAN_ACKNOWLEDGED", "reason": "missão atualizada e plano pendente recalculado", "requires_valid_dynamic_plan": true, "stamp_wall_sec": 1796812878.905}
+[INFO] [1796812878.910540408] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812879.199670808] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812879.204811938] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796812879.199}
+[INFO] [1796812879.205703724] [arvore_missao]: Árvore: SEND_GOAL
+[ERROR] [1796812879.246589272] [arvore_missao]: Interrompido pelo usuário
+[ros2run]: Process exited with failure 1

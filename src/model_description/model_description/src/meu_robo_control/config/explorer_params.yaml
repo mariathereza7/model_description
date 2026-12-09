@@ -21,3 +21,8 @@ explorer_node:
     revisit_radius: 0.5
     revisit_min_path: 2.0
     revisit_cooldown: 30.0
+    escape_speed: 0.04
+    escape_turn_speed: 0.25
+    escape_duration: 1.0
+    escape_front_clearance: 0.60
+    escape_side_clearance: 0.45

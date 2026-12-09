@@ -1,0 +1,8 @@
+# Ajuste por scans em seis posições para o mapa identificado abaixo.
+# É uma conversão de coordenadas; não publique uma TF adicional com estes dados.
+frame_origem: world
+frame_destino: map
+mapa: mapas/mapeamento_20261208_135821/mapa.yaml
+x_m: 1.77046603
+y_m: 2.45842647
+yaw_rad: -0.15848016

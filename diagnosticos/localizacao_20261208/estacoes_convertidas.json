@@ -1,0 +1,53 @@
+{
+  "mapa": "mapas/mapeamento_20261208_135821/mapa.yaml",
+  "estacoes": {
+    "HOME": {
+      "x": 1.7705,
+      "y": 2.4584,
+      "frame": "map",
+      "kind": "home"
+    },
+    "RACK_A": {
+      "x": -2.2322,
+      "y": 2.1259,
+      "frame": "map",
+      "kind": "pickup"
+    },
+    "RACK_B": {
+      "x": 4.784,
+      "y": 0.7211,
+      "frame": "map",
+      "kind": "pickup"
+    },
+    "RACK_C": {
+      "x": 3.9145,
+      "y": -4.7199,
+      "frame": "map",
+      "kind": "pickup"
+    },
+    "RACK_D": {
+      "x": 3.6122,
+      "y": -6.6109,
+      "frame": "map",
+      "kind": "pickup"
+    },
+    "PACK_A": {
+      "x": 1.297,
+      "y": -0.504,
+      "frame": "map",
+      "kind": "delivery"
+    },
+    "PACK_B": {
+      "x": 2.0523,
+      "y": -5.2831,
+      "frame": "map",
+      "kind": "delivery"
+    },
+    "AUDIT": {
+      "x": 2.4342,
+      "y": 1.5422,
+      "frame": "map",
+      "kind": "inspection"
+    }
+  }
+}

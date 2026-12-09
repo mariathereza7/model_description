@@ -1,0 +1,84 @@
+[INFO] [1796813076.415934870] [challenge04_evaluator]: Prova 04: avaliador pronto. Robot model=meu_robo
+[INFO] [1796813076.444204016] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796813076.491159664] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796813077.044878523] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796813077.253630547] [arvore_missao]: Árvore: GET_MISSION
+[INFO] [1796813077.440933423] [arvore_missao]: Plano ótimo: ['T1', 'T5', 'T3', 'T2', 'T4']; distância 14.904 m
+[INFO] [1796813077.441299765] [arvore_missao]: Árvore: START
+[INFO] [1796813077.559624842] [arvore_missao]: Avaliador: {"event": "STARTED", "time_limit_sec": 600.0, "dynamic_event_delay_sec": 45.0, "stamp_wall_sec": 1796813077.555}
+[INFO] [1796813077.654820818] [arvore_missao]: Árvore: WAIT_PLAN
+[INFO] [1796813077.667496853] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "INITIAL", "task_order": ["T1", "T5", "T3", "T2", "T4"], "expected_pending": ["T1", "T2", "T3", "T4", "T5"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 1.0, "stamp_wall_sec": 1796813077.649}
+[INFO] [1796813077.667820092] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813077.874367168] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813077.904081365] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796813077.857}
+[INFO] [1796813077.906369522] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813078.498849781] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_A", "distance_m": 0.0, "stamp_wall_sec": 1796813078.354}
+[INFO] [1796813078.643856102] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813078.781881934] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813078.790863137] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T1", "type": "PICK", "station": "RACK_A", "item": "SKU-A", "stamp_wall_sec": 1796813078.75}
+[INFO] [1796813078.791185381] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813078.962382297] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813078.970914559] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "AUDIT", "x": 0.8, "y": -0.8, "stamp_wall_sec": 1796813078.958}
+[INFO] [1796813078.971231477] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813079.464977058] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "AUDIT", "distance_m": 0.0, "stamp_wall_sec": 1796813079.439}
+[INFO] [1796813079.749030492] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813079.866248143] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813079.871108846] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T5", "type": "INSPECT", "station": "AUDIT", "item": null, "stamp_wall_sec": 1796813079.85}
+[INFO] [1796813079.871417969] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813080.067750780] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813080.075468537] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_B", "x": 3.25, "y": -1.24, "stamp_wall_sec": 1796813080.06}
+[INFO] [1796813080.075821585] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813080.555040353] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_B", "distance_m": 0.0, "stamp_wall_sec": 1796813080.542}
+[INFO] [1796813080.844224253] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813080.971175369] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813080.974671520] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T3", "type": "PICK", "station": "RACK_B", "item": "SKU-B", "stamp_wall_sec": 1796813080.954}
+[INFO] [1796813080.975036098] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813081.153736784] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813081.157327676] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "PACK_A", "x": 0.0, "y": -3.0, "stamp_wall_sec": 1796813081.15}
+[INFO] [1796813081.157707979] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813081.365198335] [arvore_missao]: Avaliador: {"event": "DYNAMIC_CHANGE", "blocked_station": "PACK_A", "rerouted_pending_tasks": {"T2": "PACK_B", "T4": "PACK_B"}, "added_tasks": ["T6", "T7"], "message": "PACK_A interditada; replaneje as entregas pendentes para PACK_B e inclua T6/T7.", "stamp_wall_sec": 1796813081.361}
+[INFO] [1796813081.367831037] [arvore_missao]: Árvore: REPLAN_WAIT_CANCEL
+[INFO] [1796813081.370785159] [arvore_missao]: Nav2 confirmou a solicitação de cancelamento.
+[INFO] [1796813081.441751478] [arvore_missao]: Árvore: REPLAN_GET_MISSION
+[INFO] [1796813081.641157194] [arvore_missao]: Novo plano ótimo: ['T6', 'T2', 'T4', 'T7']; distância 9.474 m
+[INFO] [1796813081.669337581] [arvore_missao]: Árvore: REPLAN_WAIT_PLAN
+[INFO] [1796813081.679495170] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "DYNAMIC", "task_order": ["T6", "T2", "T4", "T7"], "expected_pending": ["T2", "T4", "T6", "T7"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 1.0, "stamp_wall_sec": 1796813081.654}
+[INFO] [1796813081.756162588] [arvore_missao]: Árvore: REPLAN_WAIT_ACK
+[INFO] [1796813081.766004316] [arvore_missao]: Avaliador: {"event": "REPLAN_ACKNOWLEDGED", "reason": "missão atualizada e plano pendente recalculado", "requires_valid_dynamic_plan": true, "stamp_wall_sec": 1796813081.75}
+[INFO] [1796813081.766378329] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813081.853864551] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813081.861639956] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_D", "x": 3.25, "y": -8.665, "stamp_wall_sec": 1796813081.85}
+[INFO] [1796813081.862005033] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813082.341763518] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_D", "distance_m": 0.0, "stamp_wall_sec": 1796813082.339}
+[INFO] [1796813082.641469109] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813082.763290261] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813082.768373758] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T6", "type": "PICK", "station": "RACK_D", "item": "SKU-C", "stamp_wall_sec": 1796813082.757}
+[INFO] [1796813082.768758162] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813082.963846291] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813082.966757548] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "PACK_B", "x": 1.5, "y": -7.6, "stamp_wall_sec": 1796813082.949}
+[INFO] [1796813082.967111111] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813083.462779253] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "PACK_B", "distance_m": 0.0, "stamp_wall_sec": 1796813083.439}
+[INFO] [1796813083.744638482] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813083.850720829] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813083.857487722] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T2", "type": "DELIVER", "station": "PACK_B", "item": "SKU-A", "stamp_wall_sec": 1796813083.845}
+[INFO] [1796813083.857885014] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813084.055582596] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813084.058317837] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "PACK_B", "x": 1.5, "y": -7.6, "stamp_wall_sec": 1796813084.051}
+[INFO] [1796813084.058609458] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813084.151787755] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "PACK_B", "distance_m": 0.0, "stamp_wall_sec": 1796813084.147}
+[INFO] [1796813084.838765284] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813084.958862526] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813084.963784779] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T4", "type": "DELIVER", "station": "PACK_B", "item": "SKU-B", "stamp_wall_sec": 1796813084.95}
+[INFO] [1796813084.964122914] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813085.158601401] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796813085.174481843] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "PACK_B", "x": 1.5, "y": -7.6, "stamp_wall_sec": 1796813085.149}
+[INFO] [1796813085.174866764] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796813085.247996578] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "PACK_B", "distance_m": 0.0, "stamp_wall_sec": 1796813085.243}
+[INFO] [1796813085.944353726] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796813086.054932611] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796813086.059077267] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T7", "type": "DELIVER", "station": "PACK_B", "item": "SKU-C", "stamp_wall_sec": 1796813086.048}
+[INFO] [1796813086.059401153] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796813086.155620799] [arvore_missao]: Avaliador: {"event": "FINISHED", "reason": "COMPLETED", "score": {"challenge": "04", "completed_tasks": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"], "pending_tasks": [], "elapsed_sec": 8.6, "components": {"task_planning_and_dependency_validity": 8.0, "route_sequence_efficiency": 5.0, "operation_execution": 8.0, "dynamic_replanning": 6.0, "time_efficiency": 2.96}, "total": 29.96, "maximum": 30.0, "initial_plan_valid": true, "dynamic_plan_valid": true, "replan_acknowledged": true, "blocked_navigation_attempt": false, "finished": true, "finish_reason": "COMPLETED"}, "stamp_wall_sec": 1796813086.151}
+[INFO] [1796813086.156184082] [challenge04_evaluator]: Prova 04 finalizada: COMPLETED - 29.96/30
+[INFO] [1796813086.158274289] [arvore_missao]: Árvore: DONE
+REPORT {"cenario": "pack_ativa", "estado": "DONE", "trigger": true, "completadas": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"], "planos_dinamicos": [["T6", "T2", "T4", "T7"]], "ack": true, "bloqueada_tentada": false, "navegacoes_bloqueadas": [], "cancelamentos": 1, "score": {"challenge": "04", "completed_tasks": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"], "pending_tasks": [], "elapsed_sec": 9.12, "components": {"task_planning_and_dependency_validity": 8.0, "route_sequence_efficiency": 5.0, "operation_execution": 8.0, "dynamic_replanning": 6.0, "time_efficiency": 2.95}, "total": 29.95, "maximum": 30.0, "initial_plan_valid": true, "dynamic_plan_valid": true, "replan_acknowledged": true, "blocked_navigation_attempt": false, "finished": true}, "comandos": [{"dynamic": false, "command": {"action": "submit_plan", "task_order": ["T1", "T5", "T3", "T2", "T4"]}}, {"dynamic": false, "command": {"action": "navigate", "station": "RACK_A"}}, {"dynamic": false, "command": {"action": "complete", "task_id": "T1"}}, {"dynamic": false, "command": {"action": "navigate", "station": "AUDIT"}}, {"dynamic": false, "command": {"action": "complete", "task_id": "T5"}}, {"dynamic": false, "command": {"action": "navigate", "station": "RACK_B"}}, {"dynamic": false, "command": {"action": "complete", "task_id": "T3"}}, {"dynamic": false, "command": {"action": "navigate", "station": "PACK_A"}}, {"dynamic": true, "command": {"action": "submit_plan", "task_order": ["T6", "T2", "T4", "T7"]}}, {"dynamic": true, "command": {"action": "replan_ack", "reason": "missão atualizada e plano pendente recalculado"}}, {"dynamic": true, "command": {"action": "navigate", "station": "RACK_D"}}, {"dynamic": true, "command": {"action": "complete", "task_id": "T6"}}, {"dynamic": true, "command": {"action": "navigate", "station": "PACK_B"}}, {"dynamic": true, "command": {"action": "complete", "task_id": "T2"}}, {"dynamic": true, "command": {"action": "navigate", "station": "PACK_B"}}, {"dynamic": true, "command": {"action": "complete", "task_id": "T4"}}, {"dynamic": true, "command": {"action": "navigate", "station": "PACK_B"}}, {"dynamic": true, "command": {"action": "complete", "task_id": "T7"}}], "passou": true}

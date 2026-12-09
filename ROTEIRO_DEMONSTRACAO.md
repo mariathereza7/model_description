@@ -1,5 +1,9 @@
 # Roteiro de demonstração — `meu_robo_control`
 
+> Para a apresentação atual da prova logística, use
+> [APRESENTACAO_ROB_2026.md](APRESENTACAO_ROB_2026.md) e os
+> [slides](apresentacao/index.html). O conteúdo abaixo é histórico.
+
 > **Desatualizado:** o modo `slam.launch.py odom_noise:=true` descrito abaixo
 > foi desativado por inconsistência entre odometria e TF. Consulte a seção
 > “Perturbação de movimento e odometria” do README para o fluxo atual; os

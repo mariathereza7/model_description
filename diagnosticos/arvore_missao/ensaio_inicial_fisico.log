@@ -1,0 +1,41 @@
+Iniciando árvore da missão inicial; mudança dinâmica interrompe a execução para evitar comandos inválidos.
+[INFO] [1796812166.085741355] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796812168.466563786] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796812169.383112387] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796812169.676893586] [arvore_missao]: Árvore: GET_MISSION
+[INFO] [1796812169.980050768] [arvore_missao]: Plano ótimo: ['T1', 'T5', 'T3', 'T2', 'T4']; distância 14.905 m
+[INFO] [1796812169.980668415] [arvore_missao]: Árvore: START
+[INFO] [1796812170.122161382] [arvore_missao]: Avaliador: {"event": "STARTED", "time_limit_sec": 600.0, "dynamic_event_delay_sec": 550.0, "stamp_wall_sec": 1796812170.106}
+[INFO] [1796812170.279339351] [arvore_missao]: Árvore: WAIT_PLAN
+[INFO] [1796812170.283466791] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "INITIAL", "task_order": ["T1", "T5", "T3", "T2", "T4"], "expected_pending": ["T1", "T2", "T3", "T4", "T5"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 0.993, "stamp_wall_sec": 1796812170.28}
+[INFO] [1796812170.284058621] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812170.570982846] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812170.572718456] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796812170.569}
+[INFO] [1796812170.573320449] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796812238.283418003] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_A", "distance_m": 0.648, "stamp_wall_sec": 1796812238.281}
+[INFO] [1796812251.468933422] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796812251.608596244] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796812251.617332148] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T1", "type": "PICK", "station": "RACK_A", "item": "SKU-A", "stamp_wall_sec": 1796812251.609}
+[INFO] [1796812251.622874735] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812251.882235418] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812251.884082766] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "AUDIT", "x": 0.8, "y": -0.8, "stamp_wall_sec": 1796812251.877}
+[INFO] [1796812251.884676352] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796812306.684318211] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "AUDIT", "distance_m": 0.648, "stamp_wall_sec": 1796812306.679}
+[INFO] [1796812313.522592733] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796812313.707826616] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796812313.716485590] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T5", "type": "INSPECT", "station": "AUDIT", "item": null, "stamp_wall_sec": 1796812313.711}
+[INFO] [1796812313.717571446] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812313.969459048] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812313.973926447] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_B", "x": 3.25, "y": -1.24, "stamp_wall_sec": 1796812313.968}
+[INFO] [1796812313.981706625] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796812355.095607016] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_B", "distance_m": 0.646, "stamp_wall_sec": 1796812355.082}
+[INFO] [1796812371.120660169] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796812371.258444183] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796812371.269597477] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T3", "type": "PICK", "station": "RACK_B", "item": "SKU-B", "stamp_wall_sec": 1796812371.261}
+[INFO] [1796812371.270448912] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812371.563883168] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812371.576653413] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "PACK_A", "x": 0.0, "y": -3.0, "stamp_wall_sec": 1796812371.567}
+[INFO] [1796812371.577375463] [arvore_missao]: Árvore: SEND_GOAL
+[ERROR] [1796812414.034117333] [arvore_missao]: Interrompido pelo usuário
+[INFO] [1796812414.039670271] [arvore_missao]: Nav2 confirmou a solicitação de cancelamento.
+[ros2run]: Process exited with failure 1

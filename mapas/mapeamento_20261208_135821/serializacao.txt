@@ -1,0 +1,4 @@
+requester: making request: slam_toolbox.srv.SerializePoseGraph_Request(filename='/home/vick/ros2_ws/mapas/mapeamento_20261208_135821/grafo')
+
+response:
+slam_toolbox.srv.SerializePoseGraph_Response(result=0)

@@ -1,0 +1,264 @@
+[
+  {
+    "event": "STARTED",
+    "time_limit_sec": 600.0,
+    "dynamic_event_delay_sec": 45.0,
+    "stamp_wall_sec": 1796815734.434
+  },
+  {
+    "event": "PLAN_ACCEPTED",
+    "phase": "INITIAL",
+    "task_order": [
+      "T1",
+      "T5",
+      "T3",
+      "T2",
+      "T4"
+    ],
+    "expected_pending": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "coverage": 1.0,
+    "dependency_ratio": 1.0,
+    "route_efficiency_ratio": 0.994,
+    "stamp_wall_sec": 1796815734.632
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_A",
+    "x": -3.9,
+    "y": -0.96,
+    "stamp_wall_sec": 1796815734.9
+  },
+  {
+    "event": "DYNAMIC_CHANGE",
+    "blocked_station": "PACK_A",
+    "rerouted_pending_tasks": {
+      "T2": "PACK_B",
+      "T4": "PACK_B"
+    },
+    "added_tasks": [
+      "T6",
+      "T7"
+    ],
+    "message": "PACK_A interditada; replaneje as entregas pendentes para PACK_B e inclua T6/T7.",
+    "stamp_wall_sec": 1796815780.694
+  },
+  {
+    "event": "PLAN_ACCEPTED",
+    "phase": "DYNAMIC",
+    "task_order": [
+      "T1",
+      "T5",
+      "T3",
+      "T6",
+      "T2",
+      "T4",
+      "T7"
+    ],
+    "expected_pending": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7"
+    ],
+    "coverage": 1.0,
+    "dependency_ratio": 1.0,
+    "route_efficiency_ratio": 1.0,
+    "stamp_wall_sec": 1796815781.118
+  },
+  {
+    "event": "REPLAN_ACKNOWLEDGED",
+    "reason": "missão atualizada e plano pendente recalculado",
+    "requires_valid_dynamic_plan": true,
+    "stamp_wall_sec": 1796815781.132
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_A",
+    "x": -3.9,
+    "y": -0.96,
+    "stamp_wall_sec": 1796815781.365
+  },
+  {
+    "event": "ARRIVED",
+    "station": "RACK_A",
+    "distance_m": 0.642,
+    "stamp_wall_sec": 1796815786.694
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T1",
+    "type": "PICK",
+    "station": "RACK_A",
+    "item": "SKU-A",
+    "stamp_wall_sec": 1796815798.83
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "AUDIT",
+    "x": 0.8,
+    "y": -0.8,
+    "stamp_wall_sec": 1796815799.102
+  },
+  {
+    "event": "ARRIVED",
+    "station": "AUDIT",
+    "distance_m": 0.643,
+    "stamp_wall_sec": 1796815851.596
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T5",
+    "type": "INSPECT",
+    "station": "AUDIT",
+    "item": null,
+    "stamp_wall_sec": 1796815858.266
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_B",
+    "x": 3.25,
+    "y": -1.24,
+    "stamp_wall_sec": 1796815858.537
+  },
+  {
+    "event": "ARRIVED",
+    "station": "RACK_B",
+    "distance_m": 0.645,
+    "stamp_wall_sec": 1796815898.692
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T3",
+    "type": "PICK",
+    "station": "RACK_B",
+    "item": "SKU-B",
+    "stamp_wall_sec": 1796815917.113
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_D",
+    "x": 3.25,
+    "y": -8.665,
+    "stamp_wall_sec": 1796815917.345
+  },
+  {
+    "event": "ARRIVED",
+    "station": "RACK_D",
+    "distance_m": 0.643,
+    "stamp_wall_sec": 1796816007.694
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T6",
+    "type": "PICK",
+    "station": "RACK_D",
+    "item": "SKU-C",
+    "stamp_wall_sec": 1796816021.306
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "PACK_B",
+    "x": 1.5,
+    "y": -7.6,
+    "stamp_wall_sec": 1796816021.566
+  },
+  {
+    "event": "ARRIVED",
+    "station": "PACK_B",
+    "distance_m": 0.648,
+    "stamp_wall_sec": 1796816049.394
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T2",
+    "type": "DELIVER",
+    "station": "PACK_B",
+    "item": "SKU-A",
+    "stamp_wall_sec": 1796816062.226
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "PACK_B",
+    "x": 1.5,
+    "y": -7.6,
+    "stamp_wall_sec": 1796816062.487
+  },
+  {
+    "event": "ARRIVED",
+    "station": "PACK_B",
+    "distance_m": 0.022,
+    "stamp_wall_sec": 1796816062.493
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T4",
+    "type": "DELIVER",
+    "station": "PACK_B",
+    "item": "SKU-B",
+    "stamp_wall_sec": 1796816063.02
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "PACK_B",
+    "x": 1.5,
+    "y": -7.6,
+    "stamp_wall_sec": 1796816063.278
+  },
+  {
+    "event": "ARRIVED",
+    "station": "PACK_B",
+    "distance_m": 0.022,
+    "stamp_wall_sec": 1796816063.292
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T7",
+    "type": "DELIVER",
+    "station": "PACK_B",
+    "item": "SKU-C",
+    "stamp_wall_sec": 1796816063.769
+  },
+  {
+    "event": "FINISHED",
+    "reason": "COMPLETED",
+    "score": {
+      "challenge": "04",
+      "completed_tasks": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "pending_tasks": [],
+      "elapsed_sec": 316.53,
+      "components": {
+        "task_planning_and_dependency_validity": 8.0,
+        "route_sequence_efficiency": 4.99,
+        "operation_execution": 8.0,
+        "dynamic_replanning": 6.0,
+        "time_efficiency": 1.42
+      },
+      "total": 28.41,
+      "maximum": 30.0,
+      "initial_plan_valid": true,
+      "dynamic_plan_valid": true,
+      "replan_acknowledged": true,
+      "blocked_navigation_attempt": false,
+      "finished": true,
+      "finish_reason": "COMPLETED"
+    },
+    "stamp_wall_sec": 1796816063.792
+  }
+]

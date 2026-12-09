@@ -1,0 +1,55 @@
+[INFO] [1796778087.137213921] [controller_server]: 
+	controller_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1796778087.144823875] [controller_server]: Creating controller server
+[INFO] [1796778087.175462706] [local_costmap.local_costmap]: 
+	local_costmap lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1796778087.176449511] [local_costmap.local_costmap]: Creating Costmap
+[INFO] [1796778088.348071087] [controller_server]: Configuring controller interface
+[INFO] [1796778088.348361986] [controller_server]: getting goal checker plugins..
+[INFO] [1796778088.348495881] [controller_server]: Controller frequency set to 15.0000Hz
+[INFO] [1796778088.348569665] [local_costmap.local_costmap]: Configuring
+[INFO] [1796778088.371899941] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[INFO] [1796778088.395855089] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[INFO] [1796778088.420582006] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[INFO] [1796778088.420655113] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[INFO] [1796778088.425730073] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[INFO] [1796778088.468775688] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[INFO] [1796778088.471495779] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[INFO] [1796778088.472944703] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[INFO] [1796778088.476648142] [controller_server]: Created controller : FollowPath of type dwb_core::DWBLocalPlanner
+[INFO] [1796778088.477636254] [controller_server]: Setting transform_tolerance to 0.300000
+[INFO] [1796778088.529422888] [controller_server]: Using critic "RotateToGoal" (dwb_critics::RotateToGoalCritic)
+[INFO] [1796778088.532707247] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.533197957] [controller_server]: Using critic "Oscillation" (dwb_critics::OscillationCritic)
+[INFO] [1796778088.535568237] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.536052278] [controller_server]: Using critic "BaseObstacle" (dwb_critics::BaseObstacleCritic)
+[INFO] [1796778088.538209785] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.538721665] [controller_server]: Using critic "ObstacleFootprint" (dwb_critics::ObstacleFootprintCritic)
+[INFO] [1796778088.539728355] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.540119229] [controller_server]: Using critic "GoalAlign" (dwb_critics::GoalAlignCritic)
+[INFO] [1796778088.541234764] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.541421880] [controller_server]: Using critic "PathAlign" (dwb_critics::PathAlignCritic)
+[INFO] [1796778088.541727745] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.541849427] [controller_server]: Using critic "PathDist" (dwb_critics::PathDistCritic)
+[INFO] [1796778088.543334402] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.544106688] [controller_server]: Using critic "GoalDist" (dwb_critics::GoalDistCritic)
+[INFO] [1796778088.544494718] [controller_server]: Critic plugin initialized
+[INFO] [1796778088.544528065] [controller_server]: Controller Server has FollowPath  controllers available.
+[INFO] [1796778089.068813132] [controller_server]: Activating
+[INFO] [1796778089.068882937] [local_costmap.local_costmap]: Activating
+[INFO] [1796778089.068899001] [local_costmap.local_costmap]: Checking transform
+[INFO] [1796778089.069678848] [local_costmap.local_costmap]: start
+[INFO] [1796778089.272843076] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[INFO] [1796778139.925225424] [controller_server]: Received a goal, begin computing control effort.
+[WARN] [1796778139.925346191] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[ERROR] [1796778139.943065815] [tf_help]: Transform data too old when converting from map to odom
+[ERROR] [1796778139.943159206] [tf_help]: Data time: 84s 400000000ns, Transform time: 47s 23000000ns
+[INFO] [1796778139.943224622] [controller_server]: Reached the goal!
+[INFO] [1796778256.797615519] [controller_server]: Received a goal, begin computing control effort.
+[ERROR] [1796778256.808154614] [tf_help]: Transform data too old when converting from map to odom
+[ERROR] [1796778256.808241189] [tf_help]: Data time: 181s 300000000ns, Transform time: 47s 23000000ns
+[INFO] [1796778256.808258766] [controller_server]: Reached the goal!

@@ -1,0 +1,18 @@
+Iniciando árvore da missão inicial; mudança dinâmica interrompe a execução para evitar comandos inválidos.
+[INFO] [1796810827.725878222] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796810829.589204442] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796810830.325127432] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796810830.560339453] [arvore_missao]: Árvore: GET_MISSION
+[INFO] [1796810830.820213041] [arvore_missao]: Plano ótimo: ['T1', 'T5', 'T3', 'T2', 'T4']; distância 14.905 m
+[INFO] [1796810830.820887878] [arvore_missao]: Árvore: START
+[INFO] [1796810830.936707287] [arvore_missao]: Avaliador: {"event": "STARTED", "time_limit_sec": 600.0, "dynamic_event_delay_sec": 45.0, "stamp_wall_sec": 1796810830.936}
+[INFO] [1796810831.057823607] [arvore_missao]: Árvore: WAIT_PLAN
+[INFO] [1796810831.063378877] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "INITIAL", "task_order": ["T1", "T5", "T3", "T2", "T4"], "expected_pending": ["T1", "T2", "T3", "T4", "T5"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 0.996, "stamp_wall_sec": 1796810831.061}
+[INFO] [1796810831.064442555] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796810831.306008027] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796810831.315435716] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796810831.308}
+[INFO] [1796810831.319225209] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796810878.044062548] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_A", "distance_m": 0.644, "stamp_wall_sec": 1796810878.043}
+[INFO] [1796810878.047181068] [arvore_missao]: Avaliador: {"event": "DYNAMIC_CHANGE", "blocked_station": "PACK_A", "rerouted_pending_tasks": {"T2": "PACK_B", "T4": "PACK_B"}, "added_tasks": ["T6", "T7"], "message": "PACK_A interditada; replaneje as entregas pendentes para PACK_B e inclua T6/T7.", "stamp_wall_sec": 1796810878.043}
+[ERROR] [1796810878.047935416] [arvore_missao]: Mudança dinâmica recebida; replanejamento ainda não implementado
+[ros2run]: Process exited with failure 1

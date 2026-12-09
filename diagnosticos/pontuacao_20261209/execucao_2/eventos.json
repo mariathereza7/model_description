@@ -1,0 +1,132 @@
+[
+  {
+    "event": "STARTED",
+    "time_limit_sec": 600.0,
+    "dynamic_event_delay_sec": 45.0,
+    "stamp_wall_sec": 1796816457.406
+  },
+  {
+    "event": "PLAN_ACCEPTED",
+    "phase": "INITIAL",
+    "task_order": [
+      "T1",
+      "T5",
+      "T3",
+      "T2",
+      "T4"
+    ],
+    "expected_pending": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "coverage": 1.0,
+    "dependency_ratio": 1.0,
+    "route_efficiency_ratio": 0.997,
+    "stamp_wall_sec": 1796816457.543
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_A",
+    "x": -3.9,
+    "y": -0.96,
+    "stamp_wall_sec": 1796816457.925
+  },
+  {
+    "event": "DYNAMIC_CHANGE",
+    "blocked_station": "PACK_A",
+    "rerouted_pending_tasks": {
+      "T2": "PACK_B",
+      "T4": "PACK_B"
+    },
+    "added_tasks": [
+      "T6",
+      "T7"
+    ],
+    "message": "PACK_A interditada; replaneje as entregas pendentes para PACK_B e inclua T6/T7.",
+    "stamp_wall_sec": 1796816503.905
+  },
+  {
+    "event": "PLAN_ACCEPTED",
+    "phase": "DYNAMIC",
+    "task_order": [
+      "T1",
+      "T5",
+      "T3",
+      "T6",
+      "T2",
+      "T4",
+      "T7"
+    ],
+    "expected_pending": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7"
+    ],
+    "coverage": 1.0,
+    "dependency_ratio": 1.0,
+    "route_efficiency_ratio": 1.0,
+    "stamp_wall_sec": 1796816504.491
+  },
+  {
+    "event": "REPLAN_ACKNOWLEDGED",
+    "reason": "missão atualizada e plano pendente recalculado",
+    "requires_valid_dynamic_plan": true,
+    "stamp_wall_sec": 1796816504.509
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_A",
+    "x": -3.9,
+    "y": -0.96,
+    "stamp_wall_sec": 1796816504.801
+  },
+  {
+    "event": "ARRIVED",
+    "station": "RACK_A",
+    "distance_m": 0.649,
+    "stamp_wall_sec": 1796816525.7
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T1",
+    "type": "PICK",
+    "station": "RACK_A",
+    "item": "SKU-A",
+    "stamp_wall_sec": 1796816540.969
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "AUDIT",
+    "x": 0.8,
+    "y": -0.8,
+    "stamp_wall_sec": 1796816541.408
+  },
+  {
+    "event": "ARRIVED",
+    "station": "AUDIT",
+    "distance_m": 0.648,
+    "stamp_wall_sec": 1796816609.195
+  },
+  {
+    "event": "TASK_COMPLETED",
+    "task_id": "T5",
+    "type": "INSPECT",
+    "station": "AUDIT",
+    "item": null,
+    "stamp_wall_sec": 1796816618.074
+  },
+  {
+    "event": "NAVIGATION_REQUESTED",
+    "station": "RACK_B",
+    "x": 3.25,
+    "y": -1.24,
+    "stamp_wall_sec": 1796816618.469
+  }
+]

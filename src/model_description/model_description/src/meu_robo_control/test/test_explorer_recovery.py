@@ -41,7 +41,9 @@ def make_explorer():
               'stop_time': 0.5, 'max_recovery_attempts': 2, 'revisit_radius': 0.5,
               'revisit_min_path': 2.0, 'revisit_cooldown': 30.0, 'linear_speed': 0.18,
               'turn_speed': 0.65, 'progress_window': 5.0, 'min_progress': 0.08,
-              'min_scan_change': 0.035}
+              'min_scan_change': 0.035, 'escape_speed': 0.04,
+              'escape_turn_speed': 0.25, 'escape_duration': 1.0,
+              'escape_front_clearance': 0.60, 'escape_side_clearance': 0.45}
     obj.p = lambda name: params[name]
     obj.get_logger = lambda: Logger()
     obj.time = 10.0
@@ -109,6 +111,47 @@ def test_turn_stops_if_obstacle_appears():
     assert e.pub.messages[-1].angular.z == 0
 
 
+def test_front_obstacle_in_safe_margin_stops_before_turning():
+    e = make_explorer()
+    e.scan = scan_with(0.60)
+    e.control()
+    assert e.state == 'STOP'
+    assert e.pub.messages[-1].linear.x == 0
+    assert e.pub.messages[-1].angular.z == 0
+    advance(e, 0.6)
+    assert e.state == 'TURN'
+
+
+def test_repeated_front_obstacle_turns_toward_observed_free_side():
+    e = make_explorer()
+    e.attempts = 1
+    e.turn_direction = -1.0
+    for i in range(len(e.scan.ranges)):
+        angle = e.scan.angle_min + i * e.scan.angle_increment
+        if abs(angle) <= 0.35:
+            e.scan.ranges[i] = 0.52
+        elif angle > 0.35:
+            e.scan.ranges[i] = 0.35
+    e.control()
+    assert e.state == 'STOP'
+    assert e.turn_direction == -1.0
+    assert e.pub.messages[-1].linear.x == 0
+
+
+@pytest.mark.parametrize(('blocked_side', 'expected_sign'), [('right', 1), ('left', -1)])
+def test_exploration_steers_away_from_near_side(blocked_side, expected_sign):
+    e = make_explorer()
+    for i in range(len(e.scan.ranges)):
+        angle = e.scan.angle_min + i * e.scan.angle_increment
+        if (blocked_side == 'right' and -1.55 <= angle <= -1.15 or
+                blocked_side == 'left' and 1.15 <= angle <= 1.55):
+            e.scan.ranges[i] = 0.4
+    e.control()
+    assert e.state == 'EXPLORE'
+    assert e.pub.messages[-1].linear.x > 0
+    assert e.pub.messages[-1].angular.z * expected_sign > 0
+
+
 def test_no_scan_evidence_does_not_prove_progress():
     assert scan_change(tuple([float('inf')] * 721), scan_with(float('inf'))) is None
     assert scan_change(tuple([1.0] * 721), scan_with(1.0)) == pytest.approx(0.0)
@@ -136,3 +179,49 @@ def test_recovery_halts_without_reversing_if_turn_is_blocked():
     assert e.state == 'HALTED'
     assert e.pub.messages[-1].linear.x == 0
     assert e.pub.messages[-1].angular.z == 0
+
+
+def test_blocked_left_and_open_front_choose_forward_right():
+    e = make_explorer()
+    e.state = 'STOP'
+    e.state_since = e.time - 1
+    for i in range(len(e.scan.ranges)):
+        angle = e.scan.angle_min + i * e.scan.angle_increment
+        if 0.35 <= angle <= 1.55:
+            e.scan.ranges[i] = 0.2
+    e.control()
+    assert e.state == 'ESCAPE_FORWARD'
+    assert e.pub.messages[-1].linear.x == 0
+    advance(e, 0.1)
+    assert e.pub.messages[-1].linear.x > 0
+    assert e.pub.messages[-1].angular.z < 0
+    advance(e, 1.1)
+    assert e.state == 'STOP' and e.pub.messages[-1].linear.x == 0
+
+
+def test_forward_escape_stops_on_new_obstacle():
+    e = make_explorer()
+    e.state = 'ESCAPE_FORWARD'
+    e.escape_direction = -1.0
+    e.state_since = e.time
+    e.scan = scan_with(0.2)
+    e.control()
+    assert e.state == 'HALTED'
+    assert e.pub.messages[-1].linear.x == 0
+
+
+def test_corner_front_065_left_017_right_free_chooses_forward_right():
+    e = make_explorer()
+    e.state = 'STOP'
+    e.state_since = e.time - 1
+    for i in range(len(e.scan.ranges)):
+        angle = e.scan.angle_min + i * e.scan.angle_increment
+        if abs(angle) <= 0.35:
+            e.scan.ranges[i] = 0.657
+        elif angle > 0.35:
+            e.scan.ranges[i] = 0.18
+    e.control()
+    assert e.state == 'ESCAPE_FORWARD'
+    advance(e, 0.1)
+    assert e.pub.messages[-1].linear.x == pytest.approx(0.04)
+    assert e.pub.messages[-1].angular.z < 0

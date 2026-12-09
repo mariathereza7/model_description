@@ -53,6 +53,9 @@ class ExplorerNode(Node):
             'revisit_radius': 0.5, 'revisit_min_path': 2.0,
             'revisit_cooldown': 30.0,
             'min_scan_change': 0.035, 'map_timeout': 5.0,
+            'escape_speed': 0.04, 'escape_turn_speed': 0.25,
+            'escape_duration': 1.0, 'escape_front_clearance': 0.60,
+            'escape_side_clearance': 0.45,
         }
         for name, value in defaults.items():
             self.declare_parameter(name, value)
@@ -65,6 +68,7 @@ class ExplorerNode(Node):
         self.state_since = 0.0
         self.turn_direction = 1.0
         self.turn_duration = self.p('turn_time')
+        self.escape_direction = 0.0
         self.attempts = 0
         self.progress_start = None
         self.progress_pose = None
@@ -116,14 +120,14 @@ class ExplorerNode(Node):
         self.state_since = now
         self.progress_start = self.progress_pose = self.progress_scan = None
 
-    def begin_recovery(self, now, reason):
+    def begin_recovery(self, now, reason, alternate=True):
         self.attempts += 1
         if self.attempts > self.p('max_recovery_attempts'):
             self.set_state('HALTED', now, 'limite de tentativas atingido')
             self.get_logger().error('Exploração interrompida; verifique o robô e reinicie o nó.')
             return
         # Choose the first direction from free space; alternate subsequent attempts.
-        if self.attempts > 1:
+        if self.attempts > 1 and alternate:
             self.turn_direction *= -1.0
         self.turn_duration = min(3.0, self.p('turn_time') + 0.4 * (self.attempts - 1))
         self.set_state('STOP', now, reason)
@@ -189,9 +193,27 @@ class ExplorerNode(Node):
         if self.state == 'STOP':
             if now - self.state_since >= self.p('stop_time'):
                 if not pivot_clear:
-                    self.set_state('HALTED', now, 'espaço insuficiente para girar')
+                    # A short forward arc can leave a side obstruction without
+                    # reversing, but only if the front and the chosen side are clear.
+                    left_open = min(front_left, left) >= self.p('escape_side_clearance')
+                    right_open = min(front_right, right) >= self.p('escape_side_clearance')
+                    if front >= self.p('escape_front_clearance') and (left_open or right_open):
+                        self.escape_direction = (1.0 if left_open and
+                                                 (not right_open or left >= right) else -1.0)
+                        self.set_state('ESCAPE_FORWARD', now, 'giro bloqueado; avanço curto para o lado livre')
+                    else:
+                        self.set_state('HALTED', now, 'sem espaço observado para giro ou avanço')
                 else:
                     self.set_state('TURN', now, 'iniciando giro de recuperação')
+        elif self.state == 'ESCAPE_FORWARD':
+            side = min(front_left, left) if self.escape_direction > 0 else min(front_right, right)
+            if front < self.p('escape_front_clearance') or side < self.p('escape_side_clearance'):
+                self.set_state('HALTED', now, 'espaço insuficiente durante o avanço de recuperação')
+            elif now - self.state_since >= self.p('escape_duration'):
+                self.begin_recovery(now, 'avanço curto concluído; reavaliando')
+            else:
+                cmd.linear.x = self.p('escape_speed')
+                cmd.angular.z = self.escape_direction * self.p('escape_turn_speed')
         elif self.state == 'TURN':
             if not pivot_clear:
                 self.set_state('HALTED', now, 'obstáculo próximo durante o giro')
@@ -203,17 +225,15 @@ class ExplorerNode(Node):
             if self.check_revisit(pos, now):
                 self.turn_direction = 1.0 if left >= right else -1.0
                 self.begin_recovery(now, 'região revisitada repetidamente')
-            elif front < critical or (front_left < critical and front_right < critical):
-                if self.attempts == 0:
-                    self.turn_direction = 1.0 if left >= right else -1.0
-                self.begin_recovery(now, 'obstáculo frontal')
+            elif front < safe or (front_left < critical and front_right < critical):
+                # Reassess free space after each turn. Alternating blindly can
+                # undo the previous turn and trap the robot in an oscillation.
+                self.turn_direction = 1.0 if min(front_left, left) >= min(front_right, right) else -1.0
+                self.begin_recovery(now, 'obstáculo na margem de segurança', alternate=False)
             else:
-                if front < safe:
-                    cmd.linear.x = 0.04
-                    cmd.angular.z = (1.0 if front_left >= front_right else -1.0) * self.p('turn_speed')
-                else:
-                    cmd.linear.x = self.p('linear_speed')
-                    cmd.angular.z = max(-0.35, min(0.35, 0.18 * (right - left)))
+                cmd.linear.x = self.p('linear_speed')
+                # Positive yaw turns left: steer toward the more open side.
+                cmd.angular.z = max(-0.35, min(0.35, 0.18 * (left - right)))
                 if self.progress_start is None:
                     self.progress_start, self.progress_pose = now, pos
                     self.progress_scan = tuple(self.scan.ranges)

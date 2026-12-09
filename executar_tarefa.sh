@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Ponto de entrada da missão: executor do desafio ainda será integrado.
+# Ponto de entrada da missão logística do desafio.
 set -eo pipefail
 workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ $# -eq 0 ]]; then
-  echo 'A missão logística do desafio ainda não está implementada neste workspace.' >&2
-  echo 'Faltam Nav2, árvore de comportamentos e integração com /challenge04.' >&2
-  echo "Para executar apenas a missão de waypoints legada: $0 --waypoints" >&2
-  exit 2
+  source /opt/ros/humble/setup.bash
+  source "$workspace/install/setup.bash"
+  export ROS_LOCALHOST_ONLY=1
+  echo 'Iniciando árvore da missão logística com replanejamento dinâmico.'
+  exec ros2 run meu_robo_control arvore_missao --ros-args -p use_sim_time:=true
 fi
 if [[ $# -ne 1 || "$1" != --waypoints ]]; then
   echo "Uso: $0 [--waypoints]" >&2

@@ -1,0 +1,65 @@
+wall= 0.1 clock= None ages= {} tf= {}
+wall= 5.1 clock= None ages= {} tf= {}
+wall= 10.1 clock= 21.9 ages= {'map->odom': -0.47, 'odom->base_link': -0.01, 'lidar': 0.03} tf= {'tf_ok': 1}
+wall= 15.1 clock= 25.2 ages= {'map->odom': -0.5, 'odom->base_link': -0.07, 'lidar': -0.07, 'map': 0.81} tf= {'tf_ok': 49}
+wall= 20.1 clock= 29.3 ages= {'map->odom': -0.52, 'odom->base_link': -0.07, 'lidar': -0.02, 'map': 0.04} tf= {'tf_ok': 109}
+wall= 25.1 clock= 33.4 ages= {'map->odom': -0.49, 'odom->base_link': -0.01, 'lidar': 0.01, 'map': 1.63} tf= {'tf_ok': 170}
+wall= 30.1 clock= 37.2 ages= {'map->odom': -0.49, 'odom->base_link': -0.03, 'lidar': 0.01, 'map': 0.95} tf= {'tf_ok': 226}
+wall= 35.1 clock= 41.5 ages= {'map->odom': -0.42, 'odom->base_link': 0.01, 'lidar': 0.01, 'map': 0.15} tf= {'tf_ok': 288}
+wall= 40.2 clock= 45.7 ages= {'map->odom': -0.49, 'odom->base_link': -0.03, 'lidar': 0.01, 'map': 1.84} tf= {'tf_ok': 351}
+wall= 45.2 clock= 49.4 ages= {'map->odom': -0.45, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.93} tf= {'tf_ok': 408}
+wall= 50.2 clock= 53.4 ages= {'map->odom': -0.5, 'odom->base_link': -0.05, 'lidar': 0.0, 'map': 0.61} tf= {'tf_ok': 465}
+wall= 55.2 clock= 57.5 ages= {'map->odom': -0.46, 'odom->base_link': -0.01, 'lidar': 0.04, 'map': 2.21} tf= {'tf_ok': 525}
+wall= 60.2 clock= 61.8 ages= {'map->odom': -0.44, 'odom->base_link': -0.03, 'lidar': -0.01, 'map': 1.55} tf= {'tf_ok': 589}
+wall= 65.2 clock= 66.0 ages= {'map->odom': -0.5, 'odom->base_link': -0.05, 'lidar': -0.0, 'map': 0.67} tf= {'tf_ok': 651}
+wall= 70.2 clock= 70.3 ages= {'map->odom': -0.54, 'odom->base_link': -0.07, 'lidar': -0.04, 'map': 2.4} tf= {'tf_ok': 715}
+wall= 75.2 clock= 74.7 ages= {'map->odom': -0.48, 'odom->base_link': -0.03, 'lidar': 0.02, 'map': 1.64} tf= {'tf_ok': 779}
+wall= 80.2 clock= 78.6 ages= {'map->odom': -0.45, 'odom->base_link': 0.01, 'lidar': 0.05, 'map': 1.4} tf= {'tf_ok': 836}
+wall= 85.2 clock= 82.8 ages= {'map->odom': -0.45, 'odom->base_link': -0.03, 'lidar': -0.02, 'map': 0.4} tf= {'tf_ok': 899}
+wall= 90.3 clock= 87.1 ages= {'map->odom': -0.48, 'odom->base_link': -0.03, 'lidar': 0.02, 'map': 2.26} tf= {'tf_ok': 962}
+wall= 95.3 clock= 91.4 ages= {'map->odom': -0.51, 'odom->base_link': -0.05, 'lidar': -0.01, 'map': 1.28} tf= {'tf_ok': 1026}
+wall= 100.3 clock= 95.6 ages= {'map->odom': -0.54, 'odom->base_link': -0.07, 'lidar': -0.04, 'map': 0.44} tf= {'tf_ok': 1088}
+wall= 105.3 clock= 100.0 ages= {'map->odom': -0.41, 'odom->base_link': -0.01, 'lidar': 0.02, 'map': 2.25} tf= {'tf_ok': 1152}
+wall= 110.3 clock= 103.9 ages= {'map->odom': -0.52, 'odom->base_link': -0.05, 'lidar': -0.02, 'map': 1.61} tf= {'tf_ok': 1213}
+wall= 115.3 clock= 107.9 ages= {'map->odom': -0.47, 'odom->base_link': -0.01, 'lidar': 0.03, 'map': 1.06} tf= {'tf_ok': 1268}
+wall= 120.3 clock= 112.1 ages= {'map->odom': -0.54, 'odom->base_link': -0.07, 'lidar': -0.04, 'map': 0.16} tf= {'tf_ok': 1331}
+wall= 125.3 clock= 116.2 ages= {'map->odom': -0.46, 'odom->base_link': -0.03, 'lidar': -0.02, 'map': 1.81} tf= {'tf_ok': 1391}
+wall= 130.4 clock= 120.4 ages= {'map->odom': -0.45, 'odom->base_link': -0.01, 'lidar': -0.02, 'map': 1.06} tf= {'tf_ok': 1453}
+wall= 135.4 clock= 124.6 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.2} tf= {'tf_ok': 1515}
+wall= 140.4 clock= 128.8 ages= {'map->odom': -0.5, 'odom->base_link': -0.05, 'lidar': -0.06, 'map': 1.9} tf= {'tf_ok': 1577}
+wall= 145.4 clock= 132.5 ages= {'map->odom': -0.45, 'odom->base_link': 0.01, 'lidar': 0.05, 'map': 1.4} tf= {'tf_ok': 1631}
+wall= 150.4 clock= 136.7 ages= {'map->odom': -0.45, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.87} tf= {'tf_ok': 1693}
+wall= 155.4 clock= 141.0 ages= {'map->odom': -0.41, 'odom->base_link': 0.01, 'lidar': 0.03, 'map': 2.6} tf= {'tf_ok': 1756}
+wall= 160.4 clock= 145.3 ages= {'map->odom': -0.46, 'odom->base_link': -0.03, 'lidar': -0.03, 'map': 1.68} tf= {'tf_ok': 1820}
+wall= 165.4 clock= 149.6 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.0, 'map': 0.88} tf= {'tf_ok': 1883}
+wall= 170.4 clock= 154.0 ages= {'map->odom': -0.46, 'odom->base_link': 0.01, 'lidar': 0.04, 'map': 2.63} tf= {'tf_ok': 1947}
+wall= 175.4 clock= 158.1 ages= {'map->odom': -0.51, 'odom->base_link': -0.05, 'lidar': -0.01, 'map': 2.18} tf= {'tf_ok': 2009}
+wall= 180.4 clock= 161.8 ages= {'map->odom': -0.47, 'odom->base_link': -0.01, 'lidar': 0.03, 'map': 1.52} tf= {'tf_ok': 2063}
+wall= 185.4 clock= 165.9 ages= {'map->odom': -0.52, 'odom->base_link': -0.07, 'lidar': -0.02, 'map': 0.52} tf= {'tf_ok': 2124}
+wall= 190.4 clock= 170.2 ages= {'map->odom': -0.43, 'odom->base_link': -0.01, 'lidar': 0.0, 'map': 2.23} tf= {'tf_ok': 2186}
+wall= 195.4 clock= 174.3 ages= {'map->odom': -0.54, 'odom->base_link': -0.09, 'lidar': -0.04, 'map': 1.31} tf= {'tf_ok': 2248}
+wall= 200.4 clock= 178.5 ages= {'map->odom': -0.46, 'odom->base_link': -0.05, 'lidar': -0.03, 'map': 0.59} tf= {'tf_ok': 2310}
+wall= 205.4 clock= 182.8 ages= {'map->odom': -0.45, 'odom->base_link': -0.01, 'lidar': -0.02, 'map': 0.32} tf= {'tf_ok': 2372}
+wall= 210.5 clock= 186.6 ages= {'map->odom': -0.52, 'odom->base_link': -0.07, 'lidar': -0.02, 'map': 1.48} tf= {'tf_ok': 2429}
+wall= 215.5 clock= 190.9 ages= {'map->odom': -0.49, 'odom->base_link': -0.03, 'lidar': 0.01, 'map': 1.16} tf= {'tf_ok': 2492}
+wall= 220.5 clock= 195.0 ages= {'map->odom': -0.53, 'odom->base_link': -0.07, 'lidar': -0.03, 'map': 0.24} tf= {'tf_ok': 2553}
+wall= 225.5 clock= 199.1 ages= {'map->odom': -0.52, 'odom->base_link': -0.05, 'lidar': -0.02, 'map': 1.89} tf= {'tf_ok': 2613}
+wall= 230.5 clock= 203.3 ages= {'map->odom': -0.45, 'odom->base_link': -0.01, 'lidar': -0.02, 'map': 1.13} tf= {'tf_ok': 2674}
+wall= 235.5 clock= 207.6 ages= {'map->odom': -0.43, 'odom->base_link': -0.01, 'lidar': 0.0, 'map': 0.27} tf= {'tf_ok': 2738}
+wall= 240.5 clock= 211.9 ages= {'map->odom': -0.42, 'odom->base_link': -0.01, 'lidar': 0.01, 'map': 2.53} tf= {'tf_ok': 2801}
+wall= 245.5 clock= 215.8 ages= {'map->odom': -0.45, 'odom->base_link': -0.03, 'lidar': -0.02, 'map': 1.74} tf= {'tf_ok': 2858}
+wall= 250.5 clock= 220.0 ages= {'map->odom': -0.53, 'odom->base_link': -0.09, 'lidar': -0.03, 'map': 0.78} tf= {'tf_ok': 2922}
+wall= 255.5 clock= 224.4 ages= {'map->odom': -0.53, 'odom->base_link': -0.05, 'lidar': -0.03, 'map': -0.03} tf= {'tf_ok': 2985}
+wall= 260.5 clock= 228.7 ages= {'map->odom': -0.43, 'odom->base_link': 0.01, 'lidar': 0.01, 'map': 1.7} tf= {'tf_ok': 3049}
+wall= 265.5 clock= 233.1 ages= {'map->odom': -0.42, 'odom->base_link': 0.01, 'lidar': 0.01, 'map': 0.96} tf= {'tf_ok': 3113}
+wall= 270.5 clock= 237.4 ages= {'map->odom': -0.41, 'odom->base_link': 0.01, 'lidar': 0.02, 'map': 0.64} tf= {'tf_ok': 3176}
+wall= 275.5 clock= 241.0 ages= {'map->odom': -0.55, 'odom->base_link': -0.09, 'lidar': -0.05, 'map': 1.73} tf= {'tf_ok': 3237}
+wall= 280.5 clock= 245.5 ages= {'map->odom': -0.46, 'odom->base_link': -0.03, 'lidar': -0.02, 'map': 1.45} tf= {'tf_ok': 3296}
+wall= 285.6 clock= 249.8 ages= {'map->odom': -0.51, 'odom->base_link': -0.03, 'lidar': -0.01, 'map': 0.61} tf= {'tf_ok': 3360}
+wall= 290.6 clock= 254.0 ages= {'map->odom': -0.5, 'odom->base_link': -0.03, 'lidar': -0.0, 'map': 2.29} tf= {'tf_ok': 3422}
+wall= 295.6 clock= 258.2 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 1.43} tf= {'tf_ok': 3483}
+wall= 300.6 clock= 262.3 ages= {'map->odom': -0.48, 'odom->base_link': -0.03, 'lidar': 0.02, 'map': 0.63} tf= {'tf_ok': 3544}
+wall= 305.6 clock= 265.8 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.06} tf= {'tf_ok': 3601, 'tf_fail': 1}
+wall= 310.6 clock= 265.8 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.06} tf= {'tf_ok': 3601, 'tf_fail': 1}
+wall= 315.6 clock= 265.8 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.06} tf= {'tf_ok': 3601, 'tf_fail': 1}
+wall= 320.6 clock= 265.8 ages= {'map->odom': -0.44, 'odom->base_link': -0.01, 'lidar': -0.01, 'map': 0.06} tf= {'tf_ok': 3601, 'tf_fail': 1}

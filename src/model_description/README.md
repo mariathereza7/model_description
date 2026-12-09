@@ -2,6 +2,82 @@
 
 Este projeto contém a descrição URDF de um robô diferencial, a simulação no Gazebo Classic e nós ROS 2 para controle de pose, seguimento de missão e seguimento de trajetória em oito.
 
+## Projeto final: visão geral e resultados
+
+O projeto integra um robô diferencial em um galpão simulado para executar
+operações de coleta, entrega e inspeção. O avaliador fornece as tarefas e as
+estações; a árvore de comportamentos escolhe uma ordem válida e solicita as
+rotas ao Nav2. Durante a prova, uma estação é bloqueada e novas tarefas são
+adicionadas. A árvore consulta novamente a missão e submete um novo plano.
+
+**Integrantes:** Victoria e Maria Tereza. As contribuições individuais ainda
+precisam ser preenchidas pelas integrantes antes da entrega; não foram
+atribuídas automaticamente.
+
+Uma execução física no Gazebo concluiu as sete tarefas em **316,53 s**, com
+**28,41/30 pontos**, conforme o evento `FINISHED/COMPLETED` registrado em
+`diagnosticos/pontuacao_20261209/execucao_1/pontuacao_final.json`. Não houve
+monitor de contatos nessa execução, portanto o resultado não comprova ausência
+de colisões. Em uma repetição com a mesma configuração nominal, a navegação
+para RACK_B atingiu o timeout após duas tarefas; o avaliador encerrou aos 600 s
+com **21,28/30**. Os monitores dessa repetição não registraram contatos até o
+encerramento da árvore. As condições não foram idênticas: o gerador de ruído
+continuou em execução e o estado físico foi reinicializado separadamente.
+
+A missão completa ainda precisa ser demonstrada de maneira reproduzível. O
+mapa atual é parcial, houve contato com um carrinho em outro ensaio e não há
+vídeo completo de uma execução bem-sucedida. Consulte
+`diagnosticos/pontuacao_20261209/RESULTADOS.md` antes de interpretar os
+resultados. A pontuação final deve ser obtida do evento `FINISHED`, pois o
+serviço de consulta pode recalcular o tempo após o término.
+
+### Papel das práticas no projeto final
+
+| Prática ou componente | Papel efetivo na tarefa |
+|---|---|
+| Modelo do robô e controle diferencial | O URDF descreve a base e os sensores; o controlador diferencial executa os comandos de velocidade e publica a odometria. |
+| Sensores e incertezas | O LiDAR publica `LaserScan` em `/lidar_plugin/out`; IMU e demais sensores estão configurados no robô. O nó de perturbação altera fisicamente os comandos de movimento. |
+| Estimação | A odometria das rodas fornece `odom → base_link`. Na missão, o AMCL estima a pose em relação ao mapa e fornece `map → odom`; o EKF e o GPS das práticas não são a fonte de localização da missão. |
+| SLAM | O `slam_toolbox` foi usado para construir o mapa salvo do galpão. Ele não é iniciado junto ao AMCL na execução descrita. O mapa permanece parcial e não há demonstração conclusiva de fechamento de ciclo. |
+| Navegação | O Nav2 planeja no mapa e utiliza o LiDAR nos costmaps para perceber obstáculos. A TF esperada é `map → odom → base_link → lidar_link`. |
+| Planejamento de tarefas | A árvore consulta o avaliador, enumera ordens que respeitam dependências e minimiza a distância euclidiana das estações; aguarda as confirmações de chegada e conclusão do avaliador. |
+| Replanejamento | Ao receber a mudança, a árvore cancela a meta ativa, consulta a missão atualizada, submete o plano pendente e aguarda o reconhecimento antes de retomar. |
+
+As seções históricas de práticas ao final deste README documentam experimentos
+anteriores. Em caso de divergência, siga a sequência atual da seção **Ordem
+para executar a missão logística completa** e o perfil em
+`~/ros2_ws/PERFIL_EXECUCAO_FINAL.md`.
+
+### Melhorias e como implementá-las
+
+- **Cobertura e localização:** refazer ou complementar o mapa, visitar as áreas
+  ainda desconhecidas, verificar ciclos e comparar scans com o mapa em cada
+  estação. Recalibrar a conversão `world → map` se o mapa mudar.
+- **Obstáculos móveis:** investigar o contato registrado com o carrinho e
+  medir, em repetições, distâncias, tempo de reação e contatos com cenários de
+  cruzamento e bloqueio. Ajustar sensores, costmaps e comportamento de parada
+  com base nessas medições; os testes controlados anteriores não garantem
+  segurança em todas as trajetórias.
+- **Travamento e falha de navegação:** investigar o timeout em RACK_B e os
+  avisos do planejador, mantendo evidências de TF, scans, comandos e planos.
+  Depois, definir uma política de recuperação e replanejamento da tarefa que
+  preserve a confirmação do avaliador.
+- **Reprodutibilidade:** reiniciar todos os nós, registrar os parâmetros e as
+  versões efetivamente carregadas e repetir provas desde a mesma pose e estado
+  inicial. A semente fixa não garante trajetórias idênticas.
+- **Evidências:** corrigir a interrupção antecipada do rosbag e gravar uma prova
+  completa com a pontuação. A geração de replay deve usar dados de uma execução
+  concluída; não há vídeo completo válido para a entrega no estado atual.
+
+### Apresentação
+
+A apresentação de 10 slides está em [`apresentacao/index.html`](../../apresentacao/index.html).
+Abra o arquivo no navegador e use as setas do teclado para navegar. O
+[roteiro completo de fala](../../APRESENTACAO_ROB_2026.md) divide os 15 minutos
+igualmente entre Victoria e Maria Tereza, com demonstração e perguntas. Os
+slides e o roteiro precisam ser ensaiados e os dados de contribuição individual
+precisam ser preenchidos antes da entrega.
+
 ## Ambiente e dependências do desafio
 
 O ambiente utilizado é Ubuntu 22.04, ROS 2 Humble e Gazebo Classic 11.10.2.
@@ -73,9 +149,9 @@ ros2 pkg executables meu_robo_control
 ```
 
 Carregue `/opt/ros/humble/setup.bash` e `~/ros2_ws/install/setup.bash` em cada
-novo terminal. Esta compilação disponibiliza os três pacotes no mesmo workspace;
-a inserção do robô na arena do desafio e sua navegação ainda precisam ser
-integradas e validadas nas próximas etapas do plano.
+novo terminal. Esta compilação disponibiliza os três pacotes no mesmo workspace. A sequência
+para iniciar a missão está na próxima seção; a execução física completa ainda
+precisa ser validada.
 
 ## Arena do desafio
 
@@ -91,37 +167,117 @@ cd ~/ros2_ws
 O script encerra instâncias anteriores de `rviz2` antes de iniciar uma nova.
 Ele usa `ROS_LOCALHOST_ONLY=1` e tempo de simulação, e carrega
 `rviz/mapeamento.rviz` com frame fixo `map`, mapa `/map` (Reliable e Transient
-Local), LiDAR `/lidar_plugin/out` e TF. O mapa aparece após o SLAM publicar;
-use o zoom e o foco da câmera se ele estiver fora do enquadramento.
+Local), LiDAR `/lidar_plugin/out`, modelo do robô, TF e o display `MarkerArray`
+no tópico `/challenge04/visual_markers_map`. O script também inicia o nó
+`marcadores_no_mapa`, que converte os marcadores originais do desafio de
+`world` para `map` usando `config/transformacao_world_map.yaml`. Se o conversor
+já estiver ativo, o script o reutiliza. Fechar o RViz encerra o conversor que
+foi iniciado pelo próprio script.
 
-Após compilar, abra três terminais em `~/ros2_ws` e mantenha os dois primeiros
-em execução:
+O mapa aparece quando o servidor de mapa ou o SLAM o publica. A conversão dos
+marcadores foi calibrada para `mapas/mapeamento_20261208_135821/mapa.yaml`;
+um mapa diferente pode exigir uma nova calibração. Os rótulos e a indicação de
+estação bloqueada são preservados. Para verificar o tópico convertido:
 
 ```bash
-# Terminal 1: servidor da arena e interface Gazebo em processos separados
-cd ~/ros2_ws
-./iniciar_arena.sh
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+export ROS_LOCALHOST_ONLY=1
+ros2 topic info /challenge04/visual_markers_map
 ```
 
+Se o RViz já estava aberto com a configuração antiga, altere o **Marker Topic**
+do display `MarkerArray` para `/challenge04/visual_markers_map`, ou reinicie o
+RViz com `./iniciar_rviz.sh`. Não selecione o tópico original
+`/challenge04/visual_markers` com `Fixed Frame: map`: seus marcadores usam
+`world` e esses frames não estão ligados por TF neste projeto.
+
+### Ordem para executar a missão logística completa
+
+Após compilar, execute os comandos abaixo em ordem. Mantenha abertos os
+terminais da arena, do robô, da localização, do Nav2 e da missão enquanto forem
+necessários. Todos devem usar o mesmo domínio ROS; os scripts carregam o
+ambiente ROS e o workspace automaticamente.
+
+**1. Terminal da arena:** inicie o Gazebo sem interface e aguarde a confirmação
+de que os marcadores foram criados:
+
 ```bash
-# Terminal 2: insere o robô, inicia a perturbação e ativa os controladores
+cd ~/ros2_ws
+./iniciar_arena.sh --sem-interface
+```
+
+Para visualizar também a interface do Gazebo, use `./iniciar_arena.sh` no lugar
+do comando acima. O RViz é independente da interface do Gazebo.
+
+**2. Terminal do robô:** insira o robô em HOME e aguarde os dois controladores
+serem ativados:
+
+```bash
 cd ~/ros2_ws
 ./inserir_robo.sh
 ```
 
-Para usar o teclado, inicie o segundo comando com `./inserir_robo.sh --teleop`.
-Não execute o teclado junto com outra fonte de comandos de movimento.
+Esse script inicia os sensores, a perturbação física e os controladores. Não
+use `--teleop` durante a missão.
+
+**3. Terminal da localização:** carregue o mapa padrão e inicie o AMCL:
 
 ```bash
-# Terminal 3: ponto de entrada para a tarefa logística
+cd ~/ros2_ws
+./iniciar_localizacao.sh
+```
+
+Aguarde o mapa e o AMCL ficarem ativos. O mapa padrão é
+`mapas/mapeamento_20261208_135821/mapa.yaml`, para o qual a conversão das
+estações foi calibrada.
+
+**4. Terminal do Nav2:** primeiro defina a pose inicial e, depois que o comando
+retornar, inicie a navegação no mesmo terminal:
+
+```bash
+cd ~/ros2_ws
+./definir_pose_inicial.sh --home
+./iniciar_navegacao.sh
+```
+
+Use `--home` somente se o robô ainda estiver na posição inicial `(0, 0)` do
+mundo. Se ele tiver sido movido, informe sua pose no mapa com
+`./definir_pose_inicial.sh X_MAPA Y_MAPA YAW_RADIANOS`. Aguarde o Nav2 informar
+que seus nós estão ativos.
+
+**5. Terminal da missão:** inicie a árvore de planejamento e execução:
+
+```bash
 cd ~/ros2_ws
 ./executar_tarefa.sh
 ```
 
-**Estado atual:** o último comando informa que a missão logística ainda não
-está implementada e termina sem iniciar a prova. Faltam Nav2, a árvore de
-comportamentos e a integração com o avaliador. O script será atualizado quando
-esses componentes existirem; não atribui pontuação nem chama `/challenge04/start`.
+A árvore verifica os pré-requisitos, chama `/challenge04/start`, envia o plano
+inicial e executa as tarefas. Ao receber a mudança dinâmica, cancela a meta
+ativa, atualiza e submete o plano e, após o reconhecimento do avaliador, retoma
+a missão. Não é necessário chamar `/challenge04/start` manualmente. A prova
+usa o evento dinâmico padrão de 45 segundos.
+
+**Visualização opcional:** em outro terminal, inicie o RViz para acompanhar o
+mapa, o robô e o LiDAR:
+
+```bash
+cd ~/ros2_ws
+./iniciar_rviz.sh
+```
+
+Acompanhe os eventos e o resultado no terminal da missão. Para encerrar,
+pressione `Ctrl+C` primeiro na missão e confirme o cancelamento da meta; depois
+encerre o Nav2, a localização, o robô e, por último, a arena. O RViz pode ser
+fechado separadamente.
+
+**Limitação dos ensaios:** o replanejamento foi validado com o avaliador e em
+uma retomada curta no Gazebo, mas a missão física completa com obstáculos
+móveis ainda não foi concluída. Em um ensaio anterior, o robô teve contato com
+um carrinho; acompanhe a execução e interrompa-a se necessário. Detalhes em
+`diagnosticos/replanejamento_dinamico/RESULTADOS.md` e
+`diagnosticos/arvore_missao/RESULTADOS.md`.
 
 Para testar somente a missão antiga de waypoints, use explicitamente:
 
@@ -289,12 +445,25 @@ para a arena existente.
 
 ## Recuperação do explorador
 
+Ao detectar um obstáculo frontal a menos de `safe_distance` (0,65 m por
+padrão, medidos pelo LiDAR), o explorador interrompe o avanço e inicia a
+recuperação. Essa antecipação reduz a chance de encostar antes de tentar o giro,
+mas ainda depende da velocidade, da latência e da geometria do ambiente.
+Em recuperações por obstáculo frontal, o lado do giro é reavaliado pelo espaço
+observado no LiDAR, evitando alternar cegamente entre os dois sentidos.
+Durante o avanço, a correção de direção aponta para o lado com maior espaço
+observado: um obstáculo à direita provoca um giro para a esquerda e vice-versa.
+
 O `explorer_node` compara progresso da TF `map → base_link` com a mudança
 mediana dos scans em uma janela configurável. Ele para, tenta giros alternados
 e limita o número de recuperações; também para se mapa, TF ou LiDAR estiverem
 desatualizados, se houver dados insuficientes ou se o espaço para girar for
-pequeno. Se não houver espaço para girar, o explorador entra em `HALTED`;
-não há recuo automático. Os giros e tentativas continuam limitados.
+pequeno. Se não houver espaço para girar, mas a frente e um dos lados estiverem
+livres, ele tenta avançar em arco curto para o lado livre: 0,04 m/s por até
+1 s, verificando o LiDAR continuamente. Se o espaço não for suficiente, o nó
+entra em `HALTED`; não há recuo automático. Os giros e tentativas continuam
+limitados. O LiDAR frontal não observa a traseira durante a manobra, portanto
+o percurso deve ser acompanhado e a ausência de colisões não é garantida.
 Os limites estão em `config/explorer_params.yaml`. A TF incorpora odometria e
 correções do SLAM, e a comparação de scans é uma heurística, não uma medição
 independente de pose; pode falhar ou parar em locais com poucas referências.
@@ -321,7 +490,10 @@ cd ~/ros2_ws
 
 O script verifica LiDAR, odometria e ausência de outro publicador de velocidade;
 inicia o SLAM, espera o primeiro mapa e inicia o explorador. `Ctrl+C` encerra
-os dois processos. Ele não inicia o Gazebo nem insere o robô. A exploração faz
+os dois processos: primeiro solicita o encerramento normal e, se necessário,
+usa sinais de encerramento forçado após até 15 segundos. Salve o mapa e o grafo
+antes de encerrar, pois a finalização forçada não preserva o estado em memória.
+Ele não inicia o Gazebo nem insere o robô. A exploração faz
 o robô se movimentar e deve ser acompanhada; não use teleop ao mesmo tempo.
 
 Os comandos individuais equivalentes, em terminais separados com o mesmo
@@ -384,6 +556,327 @@ ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/mapas/warehouse_novo
 ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
   "{filename: '$HOME/ros2_ws/mapas/warehouse_grafo'}"
 ```
+
+## Localização com mapa provisório
+
+O script `iniciar_localizacao.sh` inicia o `map_server`, o AMCL e o gerenciador
+de ciclo de vida. Ele usa por padrão o mapa parcial
+`mapas/mapeamento_20261208_135821/mapa.yaml`. Para outro mapa, informe o
+caminho do YAML como argumento. O AMCL usa `/lidar_plugin/out`, os frames
+`map`, `odom` e `base_link`, e `use_sim_time: true`. Os parâmetros de ruído do
+AMCL são valores iniciais e ainda precisam ser ajustados e validados.
+
+As dependências são `ros-humble-nav2-amcl`, `ros-humble-nav2-map-server` e
+`ros-humble-nav2-lifecycle-manager`. Com acesso de administrador, instale-as:
+
+```bash
+sudo apt update
+sudo apt install ros-humble-nav2-amcl ros-humble-nav2-map-server ros-humble-nav2-lifecycle-manager
+```
+
+As versões instaladas no ensaio foram AMCL
+`1.1.20-1jammy.20261110.104605` e lifecycle manager
+`1.1.20-1jammy.20261110.112658`; `map_server` instalado:
+`1.1.20-1jammy.20261110.104635`.
+
+Com a arena e o robô ativos, e sem SLAM ou outro localizador no mesmo domínio,
+abra outro terminal:
+
+```bash
+cd ~/ros2_ws
+./iniciar_localizacao.sh
+```
+
+O AMCL aguarda uma pose inicial no frame `map`. Para o robô inserido em
+`HOME=(0,0)` com orientação zero em `world`, execute:
+
+```bash
+cd ~/ros2_ws
+./definir_pose_inicial.sh --home
+```
+
+Em outras poses, informe `x`, `y` e `yaw` em radianos no frame `map`:
+
+```bash
+./definir_pose_inicial.sh X_MAPA Y_MAPA YAW_RADIANOS
+```
+
+A relação medida para o mapa selecionado é `map ← world`: translação
+`(1,7705, 2,4584) m` e rotação `-0,1585 rad`. O ajuste foi obtido pelo
+alinhamento de scans com o mapa em seis posições e conferido em sete posições;
+é válido para este mapa e mundo, e não é a origem indicada no YAML da imagem.
+O arquivo `config/transformacao_world_map.yaml` registra os valores; a
+conversão não publica uma TF adicional. Para converter as posições das estações:
+
+```bash
+cd ~/ros2_ws
+./converter_estacoes.sh
+```
+
+A célula da meta de RACK_D está livre na grade ROS, mas há regiões
+desconhecidas nas proximidades. As posições convertidas, por si só, não
+garantem que todas as estações sejam navegáveis.
+
+Use `./definir_pose_inicial.sh --home` somente enquanto o robô estiver em HOME,
+com orientação zero no mundo. Se o AMCL se perder em outro ponto, informar HOME
+novamente fará a pose estimada divergir; pare o robô e forneça sua pose atual
+no mapa com **2D Pose Estimate** no RViz ou com o script. Em uma sessão posterior
+ao ensaio de 14 m, foi observada perda de localização de aproximadamente 7,5 m;
+a robustez em trajetos adicionais e a recuperação autônoma ainda não foram
+demonstradas.
+
+Em dois percursos guiados pela pose real do simulador exclusivamente para
+teste, o AMCL acompanhou 6,13 m e 14,0 m, incluindo curvas. O segundo percorreu
+RACK_A, AUDIT, PACK_A e HOME; em 86 amostras, a diferença de posição entre
+AMCL e a referência convertida teve média de 0,072 m e máximo de 0,163 m.
+Esses ensaios não validam a navegação autônoma nem o galpão inteiro. RACK_A
+apresentou discrepâncias de scan e há áreas desconhecidas próximas de RACK_D. As medições estão em
+`diagnosticos/localizacao_20261208/`.
+
+## Planejamento, árvore da missão e replanejamento dinâmico
+
+Depois de iniciar a arena, o robô, a localização, definir a pose inicial e
+iniciar o Nav2, execute em outro terminal:
+
+```bash
+cd ~/ros2_ws
+./executar_tarefa.sh
+```
+
+A árvore aguarda mapa, LiDAR e TF recentes, serviços do avaliador, estados
+ativos de mapa, AMCL e Nav2, e a proteção de comandos habilitada por
+`iniciar_navegacao.sh`. Ela consulta a missão, calcula a menor distância
+Euclidiana entre estações respeitando precedências e inicia a prova. A pose de
+partida vem da localização em `map`, convertida para `world`; erros de
+localização podem alterar a eficiência calculada pelo avaliador. A conversão
+usa `config/transformacao_world_map.yaml`, calibrada para o mapa padrão. Não
+use outro mapa sem recalibrar essa transformação.
+
+Cada tarefa depende de `PLAN_ACCEPTED`, confirmação de navegação, sucesso do
+Nav2, `ARRIVED` e `TASK_COMPLETED` conforme aplicável. A árvore acompanha a
+missão com QoS `transient_local` e os eventos do avaliador. Ao receber a
+mudança dinâmica, cancela a meta ativa, aguarda seu término, consulta novamente
+a missão e calcula a melhor ordem das tarefas pendentes. Se uma conclusão já
+foi solicitada, aguarda a confirmação ou rejeição antes de consultar a missão. Só após o avaliador
+aceitar o plano envia `replan_ack` e retoma. Tarefas concluídas são preservadas
+e destinos bloqueados não são escolhidos. Se a mudança chegar enquanto a meta
+aguarda aceite, a árvore espera esse aceite para cancelá-la antes de prosseguir. Se o cancelamento for recusado, a árvore falha
+e não prossegue; confirme a parada do Nav2, pois a recusa pode deixar a meta ativa.
+
+Com `Ctrl+C` ou falha, a árvore solicita cancelamento da meta. Confira se o Nav2
+aceitou o cancelamento. Se o aceite de uma meta atrasar após o timeout, o
+processo permanece aguardando a resposta para cancelá-la; se a resposta não
+chegar, confira o Nav2 antes de forçar a saída. Eventos e comandos são
+assíncronos: um comando já em trânsito antes de a mudança ser conhecida não
+pode ser revogado. A missão física completa com obstáculos ainda precisa ser
+validada; houve contato no ensaio anterior descrito abaixo.
+
+Para recompilar após alterações:
+
+```bash
+cd ~/ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build --base-paths src/model_description/model_description/src/meu_robo_control --packages-select meu_robo_control --symlink-install
+source ~/ros2_ws/install/setup.bash
+```
+
+Para repetir os testes de falha em um domínio ROS isolado, sem a arena real:
+
+```bash
+cd ~/ros2_ws
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+export ROS_DOMAIN_ID=86 ROS_LOCALHOST_ONLY=1
+for caso in meta_rejeitada abortada timeout cancelamento json_evento json_missao aceite_tardio sem_arrival sem_confirmacao; do
+  CASO_ARVORE="$caso" python3 diagnosticos/arvore_missao/teste_falhas.py --ros-args \
+    -p robot_name:=meu_robo \
+    -p stations_file:="$PWD/src/warehouse_task_challenge/config/stations.json" \
+    -p mission_file:="$PWD/src/warehouse_task_challenge/config/mission.json" \
+    -p use_sim_time:=true
+done
+```
+
+Os casos usam um avaliador e um servidor de ação de teste; não execute outros
+nós no domínio 86 durante esses ensaios. Os logs registrados anteriormente
+estão em `diagnosticos/arvore_missao/falha_*.log`.
+
+O teste com avaliador real e Nav2 simulado completou as cinco tarefas iniciais;
+um ensaio posterior no Gazebo confirmou cancelamento da meta, aceitação do
+plano dinâmico, reconhecimento do `replan_ack` e retomada da navegação.
+Em outra tentativa física, com a mudança adiada para testar a missão inicial,
+o robô concluiu três tarefas antes de tocar no carrinho móvel 1. O monitor
+interrompeu a execução; a missão inicial física ainda não foi concluída.
+Evidências e limites: `diagnosticos/arvore_missao/RESULTADOS.md`.
+
+Para repetir os cenários de replanejamento com avaliador real e Nav2 simulado,
+use um domínio ROS isolado, sem outros nós:
+
+```bash
+cd ~/ros2_ws
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+export ROS_DOMAIN_ID=84 ROS_LOCALHOST_ONLY=1
+for caso in antes_entrega apos_entrega pack_ativa aceite_tardio durante_conclusao apos_iniciais cancelamento_negado; do
+  CASO_REPLANEJAMENTO="$caso" python3 diagnosticos/replanejamento_dinamico/teste_replanejamento.py --ros-args \
+    -p robot_name:=meu_robo \
+    -p stations_file:="$PWD/src/warehouse_task_challenge/config/stations.json" \
+    -p mission_file:="$PWD/src/warehouse_task_challenge/config/mission.json" \
+    -p use_sim_time:=true
+done
+```
+
+Os resultados e as limitações dos testes estão em
+`diagnosticos/replanejamento_dinamico/RESULTADOS.md`.
+
+## Registrar um ensaio da missão
+
+Com arena, robô, localização, pose inicial e Nav2 já ativos, é possível iniciar
+a missão enquanto se registram parâmetros, log e tópicos ROS:
+
+```bash
+cd ~/ros2_ws
+./registrar_ensaio.sh diagnosticos/meu_ensaio
+```
+
+Escolha um diretório que ainda não exista. O script não monitora contatos nem
+substitui o acompanhamento do robô. Ao final, confira `missao.log`,
+`rosbag.log`, `estado_rosbag.txt` e a pasta `ruido`. O rosbag pode terminar
+antes da missão; confira seu conteúdo e duração com:
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 bag info diagnosticos/meu_ensaio/rosbag
+```
+
+Se um rosbag contiver a prova completa e `FINISHED/COMPLETED`, pode-se gerar um
+vídeo acelerado reconstruído a partir das poses e da pontuação registradas:
+
+```bash
+cd ~/ros2_ws
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+python3 diagnosticos/pontuacao_20261209/gerar_video_rosbag.py \
+  diagnosticos/meu_ensaio/rosbag diagnosticos/meu_ensaio/replay.mp4
+```
+
+Esse vídeo é uma reconstrução dos dados, não uma gravação da tela do RViz. O
+gerador recusa apresentar um rosbag incompleto como execução bem-sucedida.
+
+A pontuação definitiva é a do evento `FINISHED` no log da missão. Neste
+avaliador, chamar `/challenge04/get_score` depois do término pode recalcular o
+tempo decorrido e retornar valor diferente. O reset do avaliador não move o
+robô para HOME. Os ensaios registrados em `diagnosticos/pontuacao_20261209`
+incluem uma conclusão com 28,41 pontos e uma repetição com timeout e 21,28
+pontos ao limite da prova; o rosbag da repetição não cobre seu término.
+
+## Navegação com Nav2
+
+Os pacotes `ros-humble-navigation2` e `ros-humble-nav2-bringup` são
+necessários. A navegação é iniciada depois da arena, do robô e da localização
+com pose inicial. Não execute teleop, explorador ou outro controlador ao mesmo
+tempo. O script verifica essa condição na inicialização.
+
+```bash
+cd ~/ros2_ws
+./iniciar_navegacao.sh
+```
+
+Para enviar uma meta em `map`, informe posição em metros e orientação em
+radianos. Acompanhe o robô durante o teste; `Ctrl+C` solicita cancelamento.
+
+```bash
+cd ~/ros2_ws
+./enviar_meta.sh X_MAPA Y_MAPA YAW_RADIANOS
+```
+
+`enviar_meta.sh` verifica se a TF recente confirma a chegada após uma resposta
+de sucesso do Nav2. Isso não protege outros clientes que chamem a ação
+diretamente e não substitui a validação da localização. O nó de suavização é
+o único publicador Nav2 em `/cmd_vel`; o nó de perturbação encaminha o comando
+ao controlador. As árvores de navegação usam giro, espera e limpeza de
+costmaps, sem a recuperação de ré.
+
+Durante o uso de `iniciar_navegacao.sh`, o parâmetro
+`nav2_exclusive_guard` do nó `motion_noise_node` fica ativo. Se a descoberta
+ROS identificar qualquer publicador adicional em `/cmd_vel`, ou se o
+`velocity_smoother` deixar de ser o único publicador, o nó encaminha velocidade
+zero ao controlador. A descoberta não é instantânea e não impede que outro
+processo publique no tópico. O script restaura o valor anterior ao encerrar;
+se for terminado abruptamente, a proteção pode permanecer ativa. Use o script
+para obter essa proteção: iniciar o launch diretamente não a habilita.
+
+Nos ensaios posteriores, as oito metas foram alcançadas com ruído e obstáculos
+estacionados; o maior erro real foi 0,176 m. Os três tipos de obstáculos
+cruzaram o trajeto em testes controlados sem contatos registrados. Um teste de
+bloqueio de corredor também terminou sem contato, mas não demonstrou que o robô
+espera parado até a liberação. Uma meta fora do mapa foi abortada após
+recuperação, com comando final zero. Falta validar a missão completa com o
+gerenciador de obstáculos e demonstrar espera segura em bloqueio persistente.
+Os dados e limites estão em
+`diagnosticos/nav2_20261208/verificacao_estacoes/RESULTADOS.md`.
+
+**Histórico dos primeiros ensaios:** com `tf2`/`tf2_ros` 0.25.23, uma meta foi marcada
+como concluída sem o robô chegar; o log registrou TF antiga, e os servidores
+de controle e planejamento travaram ao encerrar. Um
+[defeito no tf2 dessa versão](https://github.com/ros2/geometry2/issues/992)
+pode causar esse bloqueio. O script de navegação recusa iniciar com os pacotes
+`tf2` ou `tf2_ros` anteriores a 0.25.24. Após atualizar para 0.25.24 e
+reiniciar os nós, uma meta curta foi alcançada com distância real posterior
+de 0,086 m; o cancelamento foi confirmado, e os três modelos de obstáculos
+foram marcados e removidos dos costmaps em testes com o robô parado.
+Num teste com um carrinho em movimento, a meta foi cancelada após 30 s sem
+conclusão; não foi feita medição de contatos e ainda não foi demonstrada
+passagem segura naquele teste. Os ensaios posteriores estão descritos acima;
+a missão completa continua pendente. Evidências históricas em
+`diagnosticos/nav2_20261208/tf02524/RESULTADOS.md`.
+
+Em um teste posterior, o Gazebo registrou contato da roda direita com o segundo
+carrinho móvel. O footprint foi ampliado para `0,54 × 0,49 m`, a inflação para
+`0,55 m` e a velocidade linear máxima de comando reduzida para `0,12 m/s`.
+A meta curta voltou a ser alcançada, mas os três ensaios com obstáculos móveis
+terminaram por cancelamento preventivo ou timeout. A captura de contatos na
+repetição não recebeu mensagens; aquele teste não comprovou passagem segura.
+A perturbação física pode alterar a velocidade efetiva.
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade 'ros-humble-tf2*'
+```
+
+## Dificuldades encontradas
+
+### Mapa e TF desatualizados durante o SLAM
+
+Em alguns percursos, o explorador parou com o aviso `Mapa ou TF ausente ou
+antiga`. O LiDAR e a TF `odom → base_link` continuavam atualizados, mas o mapa
+e `map → odom` eram publicados com timestamps antigos. O explorador para porque
+não consegue verificar com confiança sua posição no mapa. O SLAM também
+registrou descarte de scans por fila cheia.
+
+Uma hipótese é a contenção de um **mutex**, um mecanismo que permite que apenas
+uma operação por vez altere ou leia uma estrutura compartilhada. No
+`slam_toolbox`, a geração da grade de ocupação e a inclusão de scans no grafo
+utilizam um bloqueio compartilhado. Enquanto uma operação o mantém, a outra
+precisa esperar. Conforme o grafo e o mapa crescem, a geração da grade pode
+levar mais tempo; se novos scans chegarem durante essa espera, eles podem se
+acumular e ser descartados quando a fila ficar cheia. Isso pode atrasar o
+processamento das medições e, consequentemente, a atualização da localização.
+
+O mecanismo é descrito no [código do SLAM Toolbox para Humble](https://github.com/SteveMacenski/slam_toolbox/blob/humble/src/slam_toolbox_common.cpp)
+e em um [relato discutido pelo mantenedor](https://github.com/SteveMacenski/slam_toolbox/issues/838).
+Ele é uma hipótese compatível com os sintomas, **não uma causa confirmada**
+para esta falha: existem outras possíveis causas para a fila cheia e para o
+atraso, incluindo a temporização e a carga da simulação.
+
+Em um ensaio sem as interfaces gráficas, a falha foi reproduzida após cerca de
+quatro minutos. Depois, a mesma gravação foi reproduzida sem Gazebo, comparando
+atualizações do mapa a cada 1 s e 3 s; ambas passaram pelo instante da falha
+sem travar. Isso não demonstra que mudar o intervalo resolva o problema. O
+procedimento, as medições e os parâmetros estão documentados em
+`~/ros2_ws/DIAGNOSTICO_SLAM_2026-12-08.md`. Não aumente apenas a tolerância do
+explorador para mascarar o atraso: isso permitiria movimento com uma
+localização antiga.
 
 ## Ensaio com LiDAR elevado
 
@@ -1394,9 +1887,10 @@ podem publicar comandos simultaneamente em `/cmd_vel`.
 O Lidar 2D publica `sensor_msgs/LaserScan` em `/lidar_plugin/out` (tópico
 efetivamente gerado pelo plugin do Gazebo). O URDF
 `robot_no_noise.urdf` usa medições ideais; `robot.urdf` aplica ruído gaussiano
-ao Lidar. A odometria do controlador é relativa e ground truth do Gazebo. Para
-simular erro de dead reckoning, `odom_noise_node` adiciona ruído aos incrementos
-de odometria, sem usar GPS ou qualquer referência absoluta.
+ao LiDAR. A odometria do controlador é uma estimativa relativa das rodas; não é
+a pose real do Gazebo. Os experimentos antigos usavam `odom_noise_node` para
+perturbar incrementos, mas essa opção foi desativada por inconsistência com a
+TF; no perfil atual, a incerteza de movimento é aplicada ao comando físico.
 
 Instale o SLAM Toolbox caso ainda não esteja disponível:
 

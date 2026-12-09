@@ -1,0 +1,11 @@
+/motion_noise_node:
+  ros__parameters:
+    angular_drift_per_linear: 0.2
+    angular_gain_stddev: 0.2
+    enabled: true
+    linear_gain_stddev: 0.2
+    nav2_exclusive_guard: true
+    seed: 7
+    timeout_sec: 0.35
+    use_sim_time: true
+

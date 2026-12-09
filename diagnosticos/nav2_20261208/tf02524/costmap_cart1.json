@@ -1,0 +1,25 @@
+{
+  "front_before": 2.5509097576141357,
+  "front_obstacle": 0.9413735270500183,
+  "local_point": [
+    2.06433761266001,
+    0.23044270039511242
+  ],
+  "global_point": [
+    2.8498839849054747,
+    2.3512841330417182
+  ],
+  "before": {
+    "local": 0,
+    "global": 0
+  },
+  "marked": {
+    "local": 100,
+    "global": 100
+  },
+  "front_after": 2.5238335132598877,
+  "cleared": {
+    "local": 0,
+    "global": 0
+  }
+}

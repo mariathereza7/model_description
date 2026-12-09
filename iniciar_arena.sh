@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
+usage() {
+  echo "Uso: $0 [--sem-interface]"
+  echo '  --sem-interface  Inicia a arena sem abrir o gzclient.'
+}
+
+interface=true
+case "${1:-}" in
+  '') ;;
+  --sem-interface) interface=false ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+if (( $# > 1 )); then
+  usage >&2
+  exit 2
+fi
+
 workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source /opt/ros/humble/setup.bash
 source "$workspace/install/setup.bash"
@@ -52,7 +69,7 @@ if [[ "$ready" != true ]]; then
   exit 1
 fi
 
-echo 'Aguardando a criação dos oito marcadores antes de abrir a interface...'
+echo 'Aguardando a criação dos oito marcadores...'
 markers_ready=false
 for ((i=0; i<12; i++)); do
   if ! kill -0 "$server_pid" 2>/dev/null; then
@@ -75,7 +92,12 @@ if [[ "$markers_ready" != true ]]; then
   exit 1
 fi
 
-echo 'Iniciando interface em processo separado. Feche-a ou pressione Ctrl+C para encerrar.'
-gzclient &
-client_pid=$!
-wait "$client_pid"
+if [[ "$interface" == true ]]; then
+  echo 'Iniciando interface em processo separado. Feche-a ou pressione Ctrl+C para encerrar.'
+  gzclient &
+  client_pid=$!
+  wait "$client_pid"
+else
+  echo 'Arena em execução sem interface Gazebo. Pressione Ctrl+C para encerrar.'
+  wait "$server_pid"
+fi

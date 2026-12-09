@@ -1,0 +1,20 @@
+
+Files:             rosbag_0.db3
+Bag size:          40.6 MiB
+Storage id:        sqlite3
+Duration:          276.555932940s
+Start:             Dec  9 2026 08:39:50.030895654 (1796816390.030895654)
+End:               Dec  9 2026 08:44:26.586828594 (1796816666.586828594)
+Messages:          26673
+Topic information: Topic: /challenge04/commands | Type: std_msgs/msg/String | Count: 9 | Serialization Format: cdr
+                   Topic: /challenge04/score | Type: std_msgs/msg/String | Count: 8 | Serialization Format: cdr
+                   Topic: /challenge04/mission | Type: std_msgs/msg/String | Count: 4 | Serialization Format: cdr
+                   Topic: /lidar_plugin/out | Type: sensor_msgs/msg/LaserScan | Count: 2203 | Serialization Format: cdr
+                   Topic: /challenge04/events | Type: std_msgs/msg/String | Count: 13 | Serialization Format: cdr
+                   Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 2 | Serialization Format: cdr
+                   Topic: /gazebo/model_states | Type: gazebo_msgs/msg/ModelStates | Count: 4426 | Serialization Format: cdr
+                   Topic: /cmd_vel | Type: geometry_msgs/msg/Twist | Count: 4152 | Serialization Format: cdr
+                   Topic: /amcl_pose | Type: geometry_msgs/msg/PoseWithCovarianceStamped | Count: 111 | Serialization Format: cdr
+                   Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 1505 | Serialization Format: cdr
+                   Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 14240 | Serialization Format: cdr
+

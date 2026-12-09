@@ -8,6 +8,13 @@ from rclpy.node import Node
 from rclpy.clock import Clock, ClockType
 
 
+def only_nav2_publisher(endpoints):
+    """Accept commands only when graph discovery reports the sole Nav2 source."""
+    return (len(endpoints) == 1 and endpoints[0].node_name == 'velocity_smoother'
+            and endpoints[0].node_namespace == '/'
+            and endpoints[0].topic_type == 'geometry_msgs/msg/Twist')
+
+
 class MotionNoiseNode(Node):
     def __init__(self):
         super().__init__('motion_noise_node')
@@ -17,6 +24,7 @@ class MotionNoiseNode(Node):
         self.declare_parameter('angular_drift_per_linear', 0.20)
         self.declare_parameter('seed', 7)
         self.declare_parameter('timeout_sec', 0.35)
+        self.declare_parameter('nav2_exclusive_guard', False)
         self.rng = random.Random(self.get_parameter('seed').value)
         self.last = 0.0
         self.active = False
@@ -27,6 +35,12 @@ class MotionNoiseNode(Node):
 
     def command(self, msg):
         self.last = time.monotonic()
+        if not self.command_source_allowed():
+            self.pub.publish(Twist())
+            self.active = False
+            self.get_logger().warn('Comandos bloqueados: publicador de /cmd_vel ausente ou concorrente.',
+                                   throttle_duration_sec=5.0)
+            return
         out = Twist()
         if self.get_parameter('enabled').value:
             v = msg.linear.x
@@ -39,7 +53,18 @@ class MotionNoiseNode(Node):
         self.active = bool(out.linear.x or out.angular.z)
         self.pub.publish(out)
 
+    def command_source_allowed(self):
+        if not self.get_parameter('nav2_exclusive_guard').value:
+            return True
+        return only_nav2_publisher(self.get_publishers_info_by_topic('/cmd_vel'))
+
     def watchdog(self):
+        if self.active and not self.command_source_allowed():
+            self.pub.publish(Twist())
+            self.active = False
+            self.get_logger().warn('Comandos bloqueados: publicador de /cmd_vel ausente ou concorrente.',
+                                   throttle_duration_sec=5.0)
+            return
         if self.active and time.monotonic() - self.last > self.get_parameter('timeout_sec').value:
             self.pub.publish(Twist())
             self.active = False

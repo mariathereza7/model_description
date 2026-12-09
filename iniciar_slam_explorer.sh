@@ -16,7 +16,7 @@ if ! nodes="$(timeout 12 ros2 node list --no-daemon --spin-time 3 2>/dev/null)";
   echo 'Não foi possível verificar os nós ROS.' >&2
   exit 1
 fi
-for node in /slam_toolbox /explorer_node /mission_node /trajectory_node /teleop_keyboard; do
+for node in /slam_toolbox /amcl /map_server /explorer_node /mission_node /trajectory_node /teleop_keyboard; do
   if grep -Fxq "$node" <<< "$nodes"; then
     echo "O nó $node já está ativo; encerre-o antes de iniciar." >&2
     exit 1
@@ -43,8 +43,44 @@ slam_pid=
 explorer_pid=
 cleanup() {
   trap - EXIT INT TERM
+  local pid deadline alive
+  local -a groups=()
   for pid in "$explorer_pid" "$slam_pid"; do
-    if [[ -n "$pid" ]]; then kill -TERM "$pid" 2>/dev/null || true; fi
+    [[ -n "$pid" ]] || continue
+    groups+=("$pid")
+    # Each launch runs in its own session, so its PID is also its group ID.
+    # SIGINT lets ros2 launch perform its normal shutdown of child nodes.
+    kill -INT -- "-$pid" 2>/dev/null || kill -INT "$pid" 2>/dev/null || true
+  done
+  deadline=$((SECONDS + 12))
+  while (( SECONDS < deadline )); do
+    alive=false
+    for pid in "${groups[@]}"; do
+      if kill -0 -- "-$pid" 2>/dev/null; then alive=true; fi
+    done
+    [[ "$alive" == false ]] && break
+    sleep 0.2
+  done
+  for pid in "${groups[@]}"; do
+    if kill -0 -- "-$pid" 2>/dev/null; then
+      echo "O processo $pid não encerrou normalmente; enviando SIGTERM." >&2
+      kill -TERM -- "-$pid" 2>/dev/null || true
+    fi
+  done
+  deadline=$((SECONDS + 3))
+  while (( SECONDS < deadline )); do
+    alive=false
+    for pid in "${groups[@]}"; do
+      if kill -0 -- "-$pid" 2>/dev/null; then alive=true; fi
+    done
+    [[ "$alive" == false ]] && break
+    sleep 0.2
+  done
+  for pid in "${groups[@]}"; do
+    if kill -0 -- "-$pid" 2>/dev/null; then
+      echo "O processo $pid ainda está ativo; enviando SIGKILL." >&2
+      kill -KILL -- "-$pid" 2>/dev/null || true
+    fi
   done
   for pid in "$explorer_pid" "$slam_pid"; do
     if [[ -n "$pid" ]]; then wait "$pid" 2>/dev/null || true; fi
@@ -55,7 +91,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 echo 'Iniciando SLAM e aguardando a primeira mensagem de /map...'
-ros2 launch meu_robo_control slam.launch.py odom_noise:=false &
+setsid ros2 launch meu_robo_control slam.launch.py odom_noise:=false &
 slam_pid=$!
 if ! timeout 45 ros2 topic echo /map nav_msgs/msg/OccupancyGrid --once --no-daemon --field info >/dev/null 2>&1; then
   echo 'O mapa não ficou disponível; verifique os logs do SLAM e a TF.' >&2
@@ -67,7 +103,7 @@ if ! kill -0 "$slam_pid" 2>/dev/null; then
 fi
 
 echo 'Iniciando exploração reativa. Pressione Ctrl+C para encerrar os dois nós.'
-ros2 launch meu_robo_control explorer.launch.py &
+setsid ros2 launch meu_robo_control explorer.launch.py &
 explorer_pid=$!
 set +e
 wait -n "$slam_pid" "$explorer_pid"

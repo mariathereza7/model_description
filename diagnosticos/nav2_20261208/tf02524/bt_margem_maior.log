@@ -1,0 +1,54 @@
+[INFO] [1796780286.447934742] [bt_navigator]: 
+	bt_navigator lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1796780286.448147293] [bt_navigator]: Creating
+[INFO] [1796780287.536513929] [bt_navigator]: Configuring
+[INFO] [1796780289.459548484] [bt_navigator]: Activating
+[INFO] [1796780289.657917197] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[INFO] [1796780324.431802371] [bt_navigator]: Begin navigating from current location (1.77, 2.46) to (5.20, 1.76)
+[WARN] [1796780325.512194551] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780329.331994746] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780330.109070513] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780330.468131686] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780332.500141505] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780332.790244721] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780334.808834302] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780336.099113081] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780337.579511769] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780337.958970951] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780337.980154739] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780342.433893889] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780342.512256386] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780343.322154468] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780344.051878535] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780346.131095333] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780348.571638632] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[ERROR] [1796780355.310203055] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[INFO] [1796780355.310518381] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[INFO] [1796780355.312430621] [bt_navigator]: Goal canceled
+[INFO] [1796780484.511522375] [bt_navigator]: Begin navigating from current location (1.78, 2.46) to (3.77, 2.14)
+[WARN] [1796780485.003963463] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780486.619510231] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[INFO] [1796780491.405557329] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[INFO] [1796780491.406394919] [bt_navigator]: Goal canceled
+[INFO] [1796780528.251127749] [bt_navigator]: Begin navigating from current location (1.77, 2.44) to (3.78, 2.14)
+[WARN] [1796780532.482001233] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780535.361690280] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[INFO] [1796780536.943369780] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[INFO] [1796780536.944247497] [bt_navigator]: Goal canceled
+[INFO] [1796780566.974257235] [bt_navigator]: Begin navigating from current location (1.78, 2.46) to (2.46, 2.35)
+[WARN] [1796780568.563725488] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780569.875439566] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780569.875808683] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780570.195635462] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780571.115527977] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[WARN] [1796780571.371300111] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[INFO] [1796780572.375940797] [bt_navigator]: Goal succeeded
+[INFO] [1796780642.072526362] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1796780642.072959872] [bt_navigator]: Running Nav2 LifecycleNode rcl preshutdown (bt_navigator)
+[INFO] [1796780642.073220516] [bt_navigator]: Deactivating
+[INFO] [1796780642.073421152] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[INFO] [1796780642.106134467] [bt_navigator]: Cleaning up
+[INFO] [1796780642.427526647] [bt_navigator]: Completed Cleaning up
+[INFO] [1796780642.427649085] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.

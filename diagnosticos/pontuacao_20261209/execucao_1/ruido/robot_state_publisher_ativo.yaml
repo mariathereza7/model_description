@@ -1,0 +1,139 @@
+/robot_state_publisher:
+  ros__parameters:
+    frame_prefix: ''
+    ignore_timestamp: false
+    publish_frequency: 20.0
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+      /joint_states:
+        subscription:
+          depth: 5
+          history: keep_last
+          reliability: best_effort
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf_static:
+        publisher:
+          depth: 1
+          history: keep_last
+          reliability: reliable
+    robot_description: "<?xml version=\"1.0\"?>\n<robot name=\"meu_robo\" xmlns:xacro=\"\
+      http://www.ros.org/wiki/xacro\">\n\n  <!-- Base Link / Chassi -->\n  <link name=\"\
+      base_link\">\n    <inertial>\n      <mass value=\"5.0\"/>\n      <origin xyz=\"\
+      0 0 0.1\" rpy=\"0 0 0\"/>\n      <inertia ixx=\"0.05\" ixy=\"0\" ixz=\"0\" iyy=\"\
+      0.05\" iyz=\"0\" izz=\"0.05\"/>\n    </inertial>\n    <visual>\n      <origin\
+      \ xyz=\"0 0 0.1\" rpy=\"0 0 0\"/>\n      <geometry>\n        <box size=\"0.4\
+      \ 0.2 0.1\"/>\n      </geometry>\n    </visual>\n    <collision>\n      <origin\
+      \ xyz=\"0 0 0.1\" rpy=\"0 0 0\"/>\n      <geometry>\n        <box size=\"0.4\
+      \ 0.2 0.1\"/>\n      </geometry>\n    </collision>\n  </link>\n\n  <!-- Caster\
+      \ Wheel (Esfera de Apoio) -->\n  <link name=\"caster_wheel\">\n    <inertial>\n\
+      \      <mass value=\"0.5\"/>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\"/>\n\
+      \      <inertia ixx=\"0.001\" ixy=\"0\" ixz=\"0\" iyy=\"0.001\" iyz=\"0\" izz=\"\
+      0.001\"/>\n    </inertial>\n    <visual>\n      <geometry>\n        <sphere\
+      \ radius=\"0.05\"/>\n      </geometry>\n    </visual>\n    <collision>\n   \
+      \   <geometry>\n        <sphere radius=\"0.05\"/>\n      </geometry>\n    </collision>\n\
+      \  </link>\n\n  <joint name=\"caster_wheel_joint\" type=\"fixed\">\n    <parent\
+      \ link=\"base_link\"/>\n    <child link=\"caster_wheel\"/>\n    <origin xyz=\"\
+      -0.15 0 0.05\" rpy=\"0 0 0\"/>\n  </joint>\n\n  <!-- Roda Esquerda -->\n  <link\
+      \ name=\"left_wheel\">\n    <inertial>\n      <mass value=\"1.0\"/>\n      <origin\
+      \ xyz=\"0 0 0\" rpy=\"0 0 0\"/>\n      <inertia ixx=\"0.002\" ixy=\"0\" ixz=\"\
+      0\" iyy=\"0.002\" iyz=\"0\" izz=\"0.002\"/>\n    </inertial>\n    <visual>\n\
+      \      <geometry>\n        <cylinder radius=\"0.1\" length=\"0.05\"/>\n    \
+      \  </geometry>\n    </visual>\n    <collision>\n      <geometry>\n        <cylinder\
+      \ radius=\"0.1\" length=\"0.05\"/>\n      </geometry>\n    </collision>\n  </link>\n\
+      \n  <joint name=\"left_wheel_joint\" type=\"continuous\">\n    <parent link=\"\
+      base_link\"/>\n    <child link=\"left_wheel\"/>\n    <origin xyz=\"0.1 0.15\
+      \ 0.1\" rpy=\"-1.5707 0 0\"/>\n    <axis xyz=\"0 0 1\"/>\n  </joint>\n\n  <!--\
+      \ Roda Direita -->\n  <link name=\"right_wheel\">\n    <inertial>\n      <mass\
+      \ value=\"1.0\"/>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\"/>\n      <inertia\
+      \ ixx=\"0.002\" ixy=\"0\" ixz=\"0\" iyy=\"0.002\" iyz=\"0\" izz=\"0.002\"/>\n\
+      \    </inertial>\n    <visual>\n      <geometry>\n        <cylinder radius=\"\
+      0.1\" length=\"0.05\"/>\n      </geometry>\n    </visual>\n    <collision>\n\
+      \      <geometry>\n        <cylinder radius=\"0.1\" length=\"0.05\"/>\n    \
+      \  </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"right_wheel_joint\"\
+      \ type=\"continuous\">\n    <parent link=\"base_link\"/>\n    <child link=\"\
+      right_wheel\"/>\n    <origin xyz=\"0.1 -0.15 0.1\" rpy=\"-1.5707 0 0\"/>\n \
+      \   <axis xyz=\"0 0 1\"/>\n  </joint>\n\n  <!-- IMU frontal superior -->\n \
+      \ <link name=\"imu_link\">\n    <visual>\n      <origin xyz=\"0 0 0\"/>\n  \
+      \    <geometry><box size=\"0.04 0.04 0.02\"/></geometry>\n      <material name=\"\
+      imu_blue\"><color rgba=\"0.05 0.2 0.9 1\"/></material>\n    </visual>\n  </link>\n\
+      \  <joint name=\"imu_joint\" type=\"fixed\">\n    <parent link=\"base_link\"\
+      /><child link=\"imu_link\"/>\n    <origin xyz=\"0.10 0 0.20\"/>\n  </joint>\n\
+      \n  <!-- GPS superior -->\n  <link name=\"gps_link\">\n    <visual>\n      <geometry><cylinder\
+      \ radius=\"0.025\" length=\"0.015\"/></geometry>\n      <material name=\"gps_yellow\"\
+      ><color rgba=\"0.95 0.75 0.05 1\"/></material>\n    </visual>\n  </link>\n \
+      \ <joint name=\"gps_joint\" type=\"fixed\">\n    <parent link=\"base_link\"\
+      /><child link=\"gps_link\"/>\n    <origin xyz=\"-0.10 0 0.20\"/>\n  </joint>\n\
+      \n  <!-- C\xE2mera RGB frontal -->\n  <link name=\"camera_link\">\n    <visual>\n\
+      \      <geometry><box size=\"0.06 0.06 0.04\"/></geometry>\n      <material\
+      \ name=\"camera_black\"><color rgba=\"0.03 0.03 0.03 1\"/></material>\n    </visual>\n\
+      \  </link>\n  <joint name=\"camera_joint\" type=\"fixed\">\n    <parent link=\"\
+      base_link\"/><child link=\"camera_link\"/>\n    <origin xyz=\"0.21 0 0.14\"\
+      \ rpy=\"0 0 0\"/>\n  </joint>\n\n  <!-- Lidar 2D frontal -->\n  <link name=\"\
+      lidar_link\">\n    <visual>\n      <geometry><cylinder radius=\"0.07\" length=\"\
+      0.035\"/></geometry>\n      <material name=\"lidar_green\"><color rgba=\"0.05\
+      \ 0.75 0.2 1\"/></material>\n    </visual>\n  </link>\n  <joint name=\"lidar_joint\"\
+      \ type=\"fixed\">\n    <parent link=\"base_link\"/><child link=\"lidar_link\"\
+      />\n    <origin xyz=\"0.12 0 0.24\"/>\n  </joint>\n\n  <!-- Sensores Gazebo\
+      \ com ruido gaussiano -->\n  <gazebo reference=\"imu_link\">\n    <sensor name=\"\
+      imu_sensor\" type=\"imu\">\n      <always_on>true</always_on><update_rate>100</update_rate><visualize>true</visualize>\n\
+      \      <imu>\n        <orientation><noise type=\"gaussian\"><mean>0.0</mean><stddev>0.002</stddev></noise></orientation>\n\
+      \        <angular_velocity><noise type=\"gaussian\"><mean>0.0</mean><stddev>0.01</stddev></noise></angular_velocity>\n\
+      \        <linear_acceleration><noise type=\"gaussian\"><mean>0.0</mean><stddev>0.02</stddev></noise></linear_acceleration>\n\
+      \      </imu>\n      <plugin name=\"imu_plugin\" filename=\"libgazebo_ros_imu_sensor.so\"\
+      >\n        <topicName>imu/data</topicName>\n        <frame_name>imu_link</frame_name>\n\
+      \      </plugin>\n    </sensor>\n  </gazebo>\n\n  <gazebo reference=\"gps_link\"\
+      >\n    <sensor name=\"gps_sensor\" type=\"gps\">\n      <always_on>true</always_on><update_rate>10</update_rate><visualize>true</visualize>\n\
+      \      <gps>\n        <position_sensing>\n          <horizontal><noise type=\"\
+      gaussian\"><mean>0.0</mean><stddev>0.5</stddev></noise></horizontal>\n     \
+      \     <vertical><noise type=\"gaussian\"><mean>0.0</mean><stddev>1.0</stddev></noise></vertical>\n\
+      \        </position_sensing>\n      </gps>\n      <plugin name=\"gps_plugin\"\
+      \ filename=\"libgazebo_ros_gps_sensor.so\">\n        <topicName>gps/fix</topicName>\n\
+      \        <frame_name>gps_link</frame_name>\n      </plugin>\n    </sensor>\n\
+      \  </gazebo>\n\n  <gazebo reference=\"camera_link\">\n    <sensor name=\"rgb_camera\"\
+      \ type=\"camera\">\n      <always_on>true</always_on><update_rate>30</update_rate><visualize>true</visualize>\n\
+      \      <camera>\n        <horizontal_fov>1.047</horizontal_fov><image><width>640</width><height>480</height><format>R8G8B8</format></image>\n\
+      \        <clip><near>0.05</near><far>30.0</far></clip>\n        <noise type=\"\
+      gaussian\"><mean>0.0</mean><stddev>0.01</stddev></noise>\n      </camera>\n\
+      \      <plugin name=\"camera_plugin\" filename=\"libgazebo_ros_camera.so\">\n\
+      \        <imageTopicName>camera/image_raw</imageTopicName>\n        <cameraInfoTopicName>camera/camera_info</cameraInfoTopicName>\n\
+      \        <camera_name>front_camera</camera_name><frame_name>camera_link</frame_name>\n\
+      \      </plugin>\n    </sensor>\n  </gazebo>\n\n  <gazebo reference=\"lidar_link\"\
+      >\n    <sensor name=\"front_lidar\" type=\"ray\">\n      <always_on>true</always_on><update_rate>15</update_rate><visualize>true</visualize>\n\
+      \      <ray>\n        <scan><horizontal><samples>720</samples><resolution>1</resolution><min_angle>-1.5708</min_angle><max_angle>1.5708</max_angle></horizontal></scan>\n\
+      \        <range><min>0.12</min><max>12.0</max><resolution>0.01</resolution></range>\n\
+      \        <noise type=\"gaussian\"><mean>0.0</mean><stddev>0.01</stddev></noise>\n\
+      \      </ray>\n      <plugin name=\"lidar_plugin\" filename=\"libgazebo_ros_ray_sensor.so\"\
+      >\n        <topicName>scan</topicName>\n        <output_type>sensor_msgs/LaserScan</output_type><frame_name>lidar_link</frame_name>\n\
+      \      </plugin>\n    </sensor>\n  </gazebo>\n\n  <!-- Plugin gazebo_ros2_control\
+      \ -->\n  <gazebo>\n    <plugin filename=\"libgazebo_ros2_control.so\" name=\"\
+      gazebo_ros2_control\">\n      <parameters>/home/vick/ros2_ws/install/meu_robo_control/share/meu_robo_control/config/diff_drive_controller.yaml</parameters>\n\
+      \    </plugin>\n  </gazebo>\n\n  <ros2_control name=\"GazeboSystem\" type=\"\
+      system\">\n    <hardware>\n      <plugin>gazebo_ros2_control/GazeboSystem</plugin>\n\
+      \    </hardware>\n    <joint name=\"left_wheel_joint\">\n      <command_interface\
+      \ name=\"velocity\">\n        <param name=\"min\">-10</param>\n        <param\
+      \ name=\"max\">20</param>\n      </command_interface>\n      <state_interface\
+      \ name=\"position\"/>\n      <state_interface name=\"velocity\"/>\n    </joint>\n\
+      \    <joint name=\"right_wheel_joint\">\n      <command_interface name=\"velocity\"\
+      >\n        <param name=\"min\">-10</param>\n        <param name=\"max\">20</param>\n\
+      \      </command_interface>\n      <state_interface name=\"position\"/>\n  \
+      \    <state_interface name=\"velocity\"/>\n    </joint>\n  </ros2_control>\n\
+      \n<gazebo reference=\"caster_wheel\"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>\n\
+      </robot>\n"
+    use_sim_time: true
+

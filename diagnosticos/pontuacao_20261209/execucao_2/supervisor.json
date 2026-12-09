@@ -1,0 +1,17 @@
+{
+  "resultado": "miss\u00e3o terminou",
+  "codigo": 1,
+  "duracao_s": 346.2,
+  "monitores": [
+    {
+      "wall": 1796816806.8703587,
+      "pairs": 783045,
+      "hits": 0
+    },
+    {
+      "wall": 1796816807.3372843,
+      "pairs": 766281,
+      "hits": 0
+    }
+  ]
+}

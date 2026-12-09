@@ -1,0 +1,3 @@
+  collision1: "meu_robo::right_wheel::right_wheel_collision"
+  collision2: "challenge04_dynamic_cart_2::body::lidar_collision"
+pares: 141433 contatos_robo_cart2: 1

@@ -1,0 +1,7 @@
+[INFO] [1796812103.657703800] [challenge04_evaluator]: Prova 04: avaliador pronto. Robot model=meu_robo
+[INFO] [1796812103.729923218] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796812103.791084216] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796812104.329085699] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796812104.521675308] [arvore_missao]: Árvore: GET_MISSION
+[ERROR] [1796812104.715683157] [arvore_missao]: Falha na árvore: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+REPORT {"cenario": "json_missao", "estado": "FAILED", "tarefas_concluidas": [], "comandos_complete": [], "cancelamento_recebido": false, "passou": true}

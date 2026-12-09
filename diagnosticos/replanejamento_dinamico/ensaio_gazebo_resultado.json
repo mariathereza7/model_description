@@ -1,0 +1,17 @@
+{
+  "resultado": "retomada verificada",
+  "codigo": 1,
+  "duracao_s": 53.9,
+  "monitores": [
+    {
+      "wall": 1796812878.4245183,
+      "pairs": 227741,
+      "hits": 0
+    },
+    {
+      "wall": 1796812878.473763,
+      "pairs": 201887,
+      "hits": 0
+    }
+  ]
+}

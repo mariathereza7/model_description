@@ -1,0 +1,30 @@
+{
+  "challenge": "04",
+  "completed_tasks": [
+    "T1",
+    "T5"
+  ],
+  "pending_tasks": [
+    "T2",
+    "T3",
+    "T4",
+    "T6",
+    "T7"
+  ],
+  "elapsed_sec": 600.0,
+  "components": {
+    "task_planning_and_dependency_validity": 8.0,
+    "route_sequence_efficiency": 4.99,
+    "operation_execution": 2.29,
+    "dynamic_replanning": 6.0,
+    "time_efficiency": 0.0
+  },
+  "total": 21.28,
+  "maximum": 30.0,
+  "initial_plan_valid": true,
+  "dynamic_plan_valid": true,
+  "replan_acknowledged": true,
+  "blocked_navigation_attempt": false,
+  "finished": true,
+  "finish_reason": "TIME_LIMIT"
+}

@@ -1,0 +1,45 @@
+Iniciando árvore da missão logística com replanejamento dinâmico.
+[INFO] [1796816450.979560108] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796816455.433315651] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796816456.539426438] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796816456.895026799] [arvore_missao]: Árvore: GET_MISSION
+[INFO] [1796816457.254467316] [arvore_missao]: Plano ótimo: ['T1', 'T5', 'T3', 'T2', 'T4']; distância 14.906 m
+[INFO] [1796816457.257370219] [arvore_missao]: Árvore: START
+[INFO] [1796816457.417877521] [arvore_missao]: Avaliador: {"event": "STARTED", "time_limit_sec": 600.0, "dynamic_event_delay_sec": 45.0, "stamp_wall_sec": 1796816457.406}
+[INFO] [1796816457.544657310] [arvore_missao]: Árvore: WAIT_PLAN
+[INFO] [1796816457.548843506] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "INITIAL", "task_order": ["T1", "T5", "T3", "T2", "T4"], "expected_pending": ["T1", "T2", "T3", "T4", "T5"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 0.997, "stamp_wall_sec": 1796816457.543}
+[INFO] [1796816457.550830084] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796816457.926205497] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796816457.950712104] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796816457.925}
+[INFO] [1796816457.951960757] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796816503.912462579] [arvore_missao]: Avaliador: {"event": "DYNAMIC_CHANGE", "blocked_station": "PACK_A", "rerouted_pending_tasks": {"T2": "PACK_B", "T4": "PACK_B"}, "added_tasks": ["T6", "T7"], "message": "PACK_A interditada; replaneje as entregas pendentes para PACK_B e inclua T6/T7.", "stamp_wall_sec": 1796816503.905}
+[INFO] [1796816503.913916402] [arvore_missao]: Árvore: REPLAN_WAIT_CANCEL
+[INFO] [1796816503.929738255] [arvore_missao]: Nav2 confirmou a solicitação de cancelamento.
+[INFO] [1796816504.107546049] [arvore_missao]: Árvore: REPLAN_GET_MISSION
+[INFO] [1796816504.481763886] [arvore_missao]: Novo plano ótimo: ['T1', 'T5', 'T3', 'T6', 'T2', 'T4', 'T7']; distância 18.548 m
+[INFO] [1796816504.485145792] [arvore_missao]: Árvore: REPLAN_WAIT_PLAN
+[INFO] [1796816504.503026163] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "DYNAMIC", "task_order": ["T1", "T5", "T3", "T6", "T2", "T4", "T7"], "expected_pending": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 1.0, "stamp_wall_sec": 1796816504.491}
+[INFO] [1796816504.504529883] [arvore_missao]: Árvore: REPLAN_WAIT_ACK
+[INFO] [1796816504.514515915] [arvore_missao]: Avaliador: {"event": "REPLAN_ACKNOWLEDGED", "reason": "missão atualizada e plano pendente recalculado", "requires_valid_dynamic_plan": true, "stamp_wall_sec": 1796816504.509}
+[INFO] [1796816504.515190659] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796816504.802502166] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796816504.810397575] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796816504.801}
+[INFO] [1796816504.811359384] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796816525.704832945] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "RACK_A", "distance_m": 0.649, "stamp_wall_sec": 1796816525.7}
+[INFO] [1796816540.826676736] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796816540.970311482] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796816540.971497557] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T1", "type": "PICK", "station": "RACK_A", "item": "SKU-A", "stamp_wall_sec": 1796816540.969}
+[INFO] [1796816540.973129772] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796816541.406959346] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796816541.410790577] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "AUDIT", "x": 0.8, "y": -0.8, "stamp_wall_sec": 1796816541.408}
+[INFO] [1796816541.411440361] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796816609.197351409] [arvore_missao]: Avaliador: {"event": "ARRIVED", "station": "AUDIT", "distance_m": 0.648, "stamp_wall_sec": 1796816609.195}
+[INFO] [1796816617.902375125] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[INFO] [1796816618.068734729] [arvore_missao]: Árvore: WAIT_COMPLETE
+[INFO] [1796816618.085664992] [arvore_missao]: Avaliador: {"event": "TASK_COMPLETED", "task_id": "T5", "type": "INSPECT", "station": "AUDIT", "item": null, "stamp_wall_sec": 1796816618.074}
+[INFO] [1796816618.086557015] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796816618.469572385] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796816618.478006395] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_B", "x": 3.25, "y": -1.24, "stamp_wall_sec": 1796816618.469}
+[INFO] [1796816618.478991702] [arvore_missao]: Árvore: SEND_GOAL
+[ERROR] [1796816806.838906025] [arvore_missao]: Falha na árvore: Timeout de navegação
+[ros2run]: Process exited with failure 1

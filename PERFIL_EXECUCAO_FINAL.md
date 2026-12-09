@@ -97,3 +97,22 @@ sensores ainda não foi verificada.
 O hash do URDF atual após a remoção do sensor é verificado novamente abaixo.
 
 `6f2115ee0747db31366e10eea4ff06e31e6a7f23675182b94014fc911651e475`
+
+## Registro dos ensaios de pontuação
+
+Em 09/12/2026, a configuração do nó de perturbação foi capturada após a
+execução concluída e durante a repetição. Em ambas as capturas, `enabled=true`,
+`linear_gain_stddev=0.20`, `angular_gain_stddev=0.20`,
+`angular_drift_per_linear=0.20`, `seed=7`, `timeout_sec=0.35`,
+`nav2_exclusive_guard=true` e `use_sim_time=true`. A descrição ativa do robô e
+os hashes também foram salvos em `diagnosticos/pontuacao_20261209/execucao_1/ruido`
+e `diagnosticos/pontuacao_20261209/execucao_2/ruido`.
+
+A primeira captura ocorreu após a conclusão, portanto não comprova que nenhum
+parâmetro foi alterado durante o percurso. A repetição usou os mesmos nós e
+configuração nominal, mas o gerador pseudoaleatório não foi reiniciado e o
+estado físico não foi reproduzido exatamente. A primeira prova concluiu 7/7
+com 28,41/30; a segunda terminou em timeout com 2/7. Esses registros são de
+ensaio, não identificam automaticamente a execução final de entrega. A
+interpretação dos ruídos dos sensores pelo Gazebo ainda requer validação
+estatística.

@@ -1,0 +1,12 @@
+[INFO] [1796778087.430286919] [bt_navigator]: 
+	bt_navigator lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1796778087.430537942] [bt_navigator]: Creating
+[INFO] [1796778088.802279634] [bt_navigator]: Configuring
+[INFO] [1796778090.689578797] [bt_navigator]: Activating
+[INFO] [1796778090.850463812] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[INFO] [1796778139.906553357] [bt_navigator]: Begin navigating from current location (1.78, 2.46) to (2.46, 2.35)
+[INFO] [1796778139.977343822] [bt_navigator]: Goal succeeded
+[INFO] [1796778256.776364481] [bt_navigator]: Begin navigating from current location (1.78, 2.46) to (2.46, 2.35)
+[INFO] [1796778256.850175537] [bt_navigator]: Goal succeeded

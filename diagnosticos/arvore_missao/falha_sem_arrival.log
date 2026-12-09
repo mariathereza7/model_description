@@ -1,0 +1,17 @@
+[INFO] [1796812182.525222683] [challenge04_evaluator]: Prova 04: avaliador pronto. Robot model=meu_robo
+[INFO] [1796812182.642144863] [arvore_missao]: Árvore aguardando mapa, localização, Nav2 e avaliador.
+[INFO] [1796812182.689456668] [arvore_missao]: Árvore: CHECK_LIFECYCLE
+[INFO] [1796812183.242498562] [arvore_missao]: Árvore: CHECK_GUARD
+[INFO] [1796812183.442482906] [arvore_missao]: Árvore: GET_MISSION
+[INFO] [1796812183.648328734] [arvore_missao]: Plano ótimo: ['T1', 'T5', 'T3', 'T2', 'T4']; distância 14.904 m
+[INFO] [1796812183.649140458] [arvore_missao]: Árvore: START
+[INFO] [1796812183.763555494] [arvore_missao]: Avaliador: {"event": "STARTED", "time_limit_sec": 600.0, "dynamic_event_delay_sec": 45.0, "stamp_wall_sec": 1796812183.756}
+[INFO] [1796812183.848817510] [arvore_missao]: Árvore: WAIT_PLAN
+[INFO] [1796812183.865692607] [arvore_missao]: Avaliador: {"event": "PLAN_ACCEPTED", "phase": "INITIAL", "task_order": ["T1", "T5", "T3", "T2", "T4"], "expected_pending": ["T1", "T2", "T3", "T4", "T5"], "coverage": 1.0, "dependency_ratio": 1.0, "route_efficiency_ratio": 1.0, "stamp_wall_sec": 1796812183.853}
+[INFO] [1796812183.868980384] [arvore_missao]: Árvore: GET_TASK
+[INFO] [1796812184.035712204] [arvore_missao]: Árvore: WAIT_NAV_ACK
+[INFO] [1796812184.041018810] [arvore_missao]: Avaliador: {"event": "NAVIGATION_REQUESTED", "station": "RACK_A", "x": -3.9, "y": -0.96, "stamp_wall_sec": 1796812184.034}
+[INFO] [1796812184.041859248] [arvore_missao]: Árvore: SEND_GOAL
+[INFO] [1796812184.544745863] [arvore_missao]: Árvore: WAIT_ARRIVAL
+[ERROR] [1796812186.547238778] [arvore_missao]: Falha na árvore: Timeout no estado WAIT_ARRIVAL
+REPORT {"cenario": "sem_arrival", "estado": "FAILED", "tarefas_concluidas": [], "comandos_complete": [], "cancelamento_recebido": false, "passou": true}
