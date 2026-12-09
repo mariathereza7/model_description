@@ -73,7 +73,7 @@ para executar a missão logística completa** e o perfil em
 
 Como não podemos comparecer na apresentação presencial, um vídeo com a execução
 e instruções de como reproduzir e verificar os resultados pode ser encontrado [aqui, neste vídeo.](https://drive.google.com/file/d/1FHnAuVOTd2P5hdvKJitCxRA4jF8CXYu3/view?usp=sharing)
-Há também uma pasta com o mesmo vídeo no repositório do projeto.
+Há também uma pasta chamada Apresentação com o mapa utilizado pelo projeto.
 Maria Tereza: responsável pela validação de sensores, mapeamento e localização 
 Victoria: responsável pela parte de planejamento, árvore de missões e replanejamento dinâmico
 
