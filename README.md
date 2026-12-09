@@ -69,14 +69,15 @@ para executar a missão logística completa** e o perfil em
   completa com a pontuação. A geração de replay deve usar dados de uma execução
   concluída; não há vídeo completo válido para a entrega no estado atual.
 
-### Apresentação
+### Vídeo de apresentação da execução
 
-A apresentação de 10 slides está em [`apresentacao/index.html`](../../apresentacao/index.html).
-Abra o arquivo no navegador e use as setas do teclado para navegar. O
-[roteiro completo de fala](../../APRESENTACAO_ROB_2026.md) divide os 15 minutos
-igualmente entre Victoria e Maria Tereza, com demonstração e perguntas. Os
-slides e o roteiro precisam ser ensaiados e os dados de contribuição individual
-precisam ser preenchidos antes da entrega.
+Como não podemos comparecer na apresentação presencial, um vídeo com a execução
+e instruções de como reproduzir e verificar os resultados pode ser encontrado [aqui, neste vídeo.](https://drive.google.com/file/d/1FHnAuVOTd2P5hdvKJitCxRA4jF8CXYu3/view?usp=sharing)
+Há também uma pasta com o mesmo vídeo no repositório do projeto.
+Maria Tereza: responsável pela validação de sensores, mapeamento e localização 
+Victoria: responsável pela parte de planejamento, árvore de missões e replanejamento dinâmico
+
+Problemas encontrados como mapeamento parcial e ajustes do nó de exploração foram solucionados em conjunto. O mesmo vale para a documentação deste projeto.
 
 ## Ambiente e dependências do desafio
 
